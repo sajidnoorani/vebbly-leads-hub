@@ -1047,6 +1047,18 @@
           <button type="button" class="tab-btn" role="tab" data-tab="sent">
             Sent <span class="tab-count" id="tabCountSent">0</span>
           </button>
+          <button type="button" class="tab-btn" role="tab" data-tab="replied">
+            Replied <span class="tab-count" id="tabCountReplied">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" data-tab="demo-shared">
+            Demo Shared <span class="tab-count" id="tabCountDemo">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" data-tab="closed">
+            Closed <span class="tab-count" id="tabCountClosed">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" data-tab="not-interested">
+            Not Interested <span class="tab-count" id="tabCountNotInt">0</span>
+          </button>
           <button type="button" class="tab-btn" role="tab" data-tab="all">
             All Leads <span class="tab-count" id="tabCountAll">0</span>
           </button>
@@ -1303,6 +1315,10 @@
         tabCountHigh: document.getElementById('tabCountHigh'),
         tabCountEarlier: document.getElementById('tabCountEarlier'),
         tabCountSent: document.getElementById('tabCountSent'),
+        tabCountReplied: document.getElementById('tabCountReplied'),
+        tabCountDemo: document.getElementById('tabCountDemo'),
+        tabCountClosed: document.getElementById('tabCountClosed'),
+        tabCountNotInt: document.getElementById('tabCountNotInt'),
         tabCountAll: document.getElementById('tabCountAll'),
         searchInput: document.getElementById('searchInput'),
         statusFilter: document.getElementById('statusFilter'),
@@ -1683,8 +1699,12 @@
       // Filtering
       function getTabLeads(tab = activeTab) {
         if (tab === 'sent') return leads.filter(l => getLeadStatus(l) === 'Sent');
-        if (tab === 'high-ticket') return leads.filter(l => l.source === 'high-ticket' && getLeadStatus(l) !== 'Sent');
-        if (tab === 'earlier') return leads.filter(l => l.source === 'earlier' && getLeadStatus(l) !== 'Sent');
+        if (tab === 'replied') return leads.filter(l => getLeadStatus(l) === 'Replied');
+        if (tab === 'demo-shared') return leads.filter(l => getLeadStatus(l) === 'Demo Shared');
+        if (tab === 'closed') return leads.filter(l => getLeadStatus(l) === 'Closed');
+        if (tab === 'not-interested') return leads.filter(l => getLeadStatus(l) === 'Not Interested');
+        if (tab === 'high-ticket') return leads.filter(l => l.source === 'high-ticket' && getLeadStatus(l) === 'To Contact');
+        if (tab === 'earlier') return leads.filter(l => l.source === 'earlier' && getLeadStatus(l) === 'To Contact');
         return leads;
       }
 
@@ -1754,9 +1774,13 @@
       }
 
       function renderTabCounts() {
-        el.tabCountHigh.textContent = leads.filter(l => l.source === 'high-ticket' && getLeadStatus(l) !== 'Sent').length;
-        el.tabCountEarlier.textContent = leads.filter(l => l.source === 'earlier' && getLeadStatus(l) !== 'Sent').length;
+        el.tabCountHigh.textContent = leads.filter(l => l.source === 'high-ticket' && getLeadStatus(l) === 'To Contact').length;
+        el.tabCountEarlier.textContent = leads.filter(l => l.source === 'earlier' && getLeadStatus(l) === 'To Contact').length;
         el.tabCountSent.textContent = leads.filter(l => getLeadStatus(l) === 'Sent').length;
+        el.tabCountReplied.textContent = leads.filter(l => getLeadStatus(l) === 'Replied').length;
+        el.tabCountDemo.textContent = leads.filter(l => getLeadStatus(l) === 'Demo Shared').length;
+        el.tabCountClosed.textContent = leads.filter(l => getLeadStatus(l) === 'Closed').length;
+        el.tabCountNotInt.textContent = leads.filter(l => getLeadStatus(l) === 'Not Interested').length;
         el.tabCountAll.textContent = leads.length;
       }
 
