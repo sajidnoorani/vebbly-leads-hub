@@ -1044,6 +1044,9 @@
           <button type="button" class="tab-btn" role="tab" data-tab="earlier">
             Earlier Leads <span class="tab-count" id="tabCountEarlier">0</span>
           </button>
+          <button type="button" class="tab-btn" role="tab" data-tab="sent">
+            Sent <span class="tab-count" id="tabCountSent">0</span>
+          </button>
           <button type="button" class="tab-btn" role="tab" data-tab="all">
             All Leads <span class="tab-count" id="tabCountAll">0</span>
           </button>
@@ -1299,6 +1302,7 @@
         syncText: document.getElementById('syncText'),
         tabCountHigh: document.getElementById('tabCountHigh'),
         tabCountEarlier: document.getElementById('tabCountEarlier'),
+        tabCountSent: document.getElementById('tabCountSent'),
         tabCountAll: document.getElementById('tabCountAll'),
         searchInput: document.getElementById('searchInput'),
         statusFilter: document.getElementById('statusFilter'),
@@ -1678,8 +1682,9 @@
 
       // Filtering
       function getTabLeads(tab = activeTab) {
-        if (tab === 'high-ticket') return leads.filter(l => l.source === 'high-ticket');
-        if (tab === 'earlier') return leads.filter(l => l.source === 'earlier');
+        if (tab === 'sent') return leads.filter(l => getLeadStatus(l) === 'Sent');
+        if (tab === 'high-ticket') return leads.filter(l => l.source === 'high-ticket' && getLeadStatus(l) !== 'Sent');
+        if (tab === 'earlier') return leads.filter(l => l.source === 'earlier' && getLeadStatus(l) !== 'Sent');
         return leads;
       }
 
@@ -1749,8 +1754,9 @@
       }
 
       function renderTabCounts() {
-        el.tabCountHigh.textContent = leads.filter(l => l.source === 'high-ticket').length;
-        el.tabCountEarlier.textContent = leads.filter(l => l.source === 'earlier').length;
+        el.tabCountHigh.textContent = leads.filter(l => l.source === 'high-ticket' && getLeadStatus(l) !== 'Sent').length;
+        el.tabCountEarlier.textContent = leads.filter(l => l.source === 'earlier' && getLeadStatus(l) !== 'Sent').length;
+        el.tabCountSent.textContent = leads.filter(l => getLeadStatus(l) === 'Sent').length;
         el.tabCountAll.textContent = leads.length;
       }
 
