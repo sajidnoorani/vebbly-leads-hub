@@ -964,6 +964,7 @@
         </div>
         <div class="header-actions">
           <button type="button" class="btn btn-queue" id="btnStartQueue">▶ Start Queue</button>
+          <button type="button" class="btn btn-header-ghost" id="btnAddLead">+ Add Lead</button>
           <a class="btn btn-header-ghost" href="https://docs.google.com/spreadsheets/d/1_o1_TdM5Tb1T8R69Nw3eTkLr5xklt0X5PCqJzByqphE/edit" target="_blank" rel="noopener noreferrer">Open Google Sheet</a>
           <button type="button" class="btn btn-header-ghost" id="btnRefresh">Refresh Leads</button>
           <button type="button" class="btn btn-header-ghost" id="btnExport">Export CSV</button>
@@ -1052,6 +1053,17 @@
           </label>
         </div>
         <div class="chips-row" id="nicheChips"></div>
+        <div class="chips-row" id="selectionBar" style="justify-content:space-between; margin-top:10px; padding-top:10px;">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12.5px; color:var(--text-muted);">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text);">
+              <input type="checkbox" id="selectAllVisible" style="width:15px; height:15px; accent-color:var(--green);" />
+              Select all visible
+            </label>
+            <span id="selectedCountText">0 selected</span>
+            <button type="button" class="link-btn" id="btnClearSelection" style="display:none;">Clear</button>
+          </div>
+          <button type="button" class="btn btn-wa-default btn-sm" id="btnStartSelectedQueue" style="display:none;">▶ Send Selected Queue</button>
+        </div>
       </section>
 
       <section id="leadsContainer" aria-live="polite"></section>
@@ -1102,6 +1114,71 @@
     </div>
   </div>
 
+  <!-- Add Lead Modal -->
+  <div class="modal-backdrop" id="addLeadModal" role="dialog" aria-modal="true" aria-labelledby="addLeadTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="addLeadTitle">+ Add New Lead</h2>
+        <button type="button" class="modal-close" data-close="addLeadModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="addLeadForm" class="modal-body">
+        <div class="field-group">
+          <label for="newLeadTab">Tab / List</label>
+          <select class="select" id="newLeadTab">
+            <option value="high-ticket">High-Ticket Leads</option>
+            <option value="earlier">Earlier Leads</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="newLeadName">Business Name *</label>
+          <input type="text" class="input" id="newLeadName" required placeholder="e.g. Apex Security Services" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field-group">
+            <label for="newLeadNiche">Niche / Category</label>
+            <input type="text" class="input" id="newLeadNiche" placeholder="e.g. Security Guard Agency" />
+          </div>
+          <div class="field-group">
+            <label for="newLeadArea">Area / City</label>
+            <input type="text" class="input" id="newLeadArea" placeholder="e.g. Thane West" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field-group">
+            <label for="newLeadPhone">Phone / WhatsApp Number *</label>
+            <input type="tel" class="input" id="newLeadPhone" required placeholder="e.g. 9876543210" />
+          </div>
+          <div class="field-group">
+            <label for="newLeadRating">Rating (Reviews)</label>
+            <input type="text" class="input" id="newLeadRating" placeholder="e.g. 4.8 (45)" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field-group">
+            <label for="newLeadWebStatus">Website Status</label>
+            <select class="select" id="newLeadWebStatus">
+              <option value="No Website">No Website</option>
+              <option value="IndiaMART">IndiaMART</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Google Sites">Google Sites</option>
+              <option value="Grexa">Grexa</option>
+              <option value="Nearsearch">Nearsearch</option>
+              <option value="Amazon">Amazon</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="newLeadMaps">Google Maps Link</label>
+            <input type="url" class="input" id="newLeadMaps" placeholder="https://maps.google.com/..." />
+          </div>
+        </div>
+        <div class="modal-footer" style="margin:6px -20px -18px; padding:12px 20px;">
+          <button type="button" class="btn btn-outline" data-close="addLeadModal">Cancel</button>
+          <button type="submit" class="btn btn-wa-default">Save New Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Queue Modal -->
   <div class="modal-backdrop" id="queueModal" role="dialog" aria-modal="true" aria-labelledby="queueTitle">
     <div class="modal">
@@ -1128,7 +1205,8 @@
         state: 'vebbly_lead_hub_state_v1',
         urls: 'vebbly_lead_hub_urls_v1',
         autoMark: 'vebbly_lead_hub_automark_v1',
-        cachedLeads: 'vebbly_lead_hub_cache_v1'
+        cachedLeads: 'vebbly_lead_hub_cache_v1',
+        customLeads: 'vebbly_lead_hub_custom_leads_v1'
       };
 
       const STATUS_OPTIONS = [
@@ -1160,6 +1238,8 @@
 
       // App state
       let leads = [];
+      let customLeads = lsGet(STORAGE_KEYS.customLeads, []);
+      let selectedLeadIds = new Set();
       let leadState = lsGet(STORAGE_KEYS.state, {}); // { [id]: { status, clicked, message } }
       let customUrls = lsGet(STORAGE_KEYS.urls, {
         highTicket: DEFAULT_HIGH_TICKET_URL,
@@ -1200,6 +1280,7 @@
         nicheChips: document.getElementById('nicheChips'),
         leadsContainer: document.getElementById('leadsContainer'),
         btnStartQueue: document.getElementById('btnStartQueue'),
+        btnAddLead: document.getElementById('btnAddLead'),
         btnRefresh: document.getElementById('btnRefresh'),
         btnExport: document.getElementById('btnExport'),
         btnSettings: document.getElementById('btnSettings'),
@@ -1212,9 +1293,15 @@
         modalCsvInput: document.getElementById('modalCsvInput'),
         importTargetTab: document.getElementById('importTargetTab'),
         settingsModal: document.getElementById('settingsModal'),
+        addLeadModal: document.getElementById('addLeadModal'),
+        addLeadForm: document.getElementById('addLeadForm'),
         queueModal: document.getElementById('queueModal'),
         queueBody: document.getElementById('queueBody'),
         queueFooter: document.getElementById('queueFooter'),
+        selectAllVisible: document.getElementById('selectAllVisible'),
+        selectedCountText: document.getElementById('selectedCountText'),
+        btnClearSelection: document.getElementById('btnClearSelection'),
+        btnStartSelectedQueue: document.getElementById('btnStartSelectedQueue'),
         toastContainer: document.getElementById('toastContainer')
       };
 
@@ -1377,7 +1464,7 @@
         return [
           'Hello Sir,',
           '',
-          "I'm *Sajid Noorani* from *Vebbly.in*.",
+          "I'm Sajid from *VEBBLY* (vebbly.in).",
           `I saw *${cleanName}* on Google Maps (${shortArea})${ratingLine} — ${websitePhrase}`,
           '',
           `For ${nicheLabel}, we build a complete dynamic website at just *₹9,999/- (All-Inclusive)*:`,
@@ -1389,8 +1476,8 @@
           'Shall I send a quick live demo? Reply *DEMO*',
           '',
           'Regards,',
-          '*Sajid Noorani* | Vebbly.in',
-          'Call/WhatsApp: +91 9967881994'
+          '*Sajid* | VEBBLY (vebbly.in)',
+          'Email / WhatsApp: sajid@vebbly.in / +919967881994'
         ].join('\n');
       }
 
@@ -1526,8 +1613,8 @@
           }
 
           if (loaded.length > 0) {
-            leads = loaded;
-            lsSet(STORAGE_KEYS.cachedLeads, leads);
+            leads = [...customLeads, ...loaded];
+            lsSet(STORAGE_KEYS.cachedLeads, loaded);
             const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             if (errors.length === 0) {
               setSyncStatus('ok', `Live synced at ${timeStr} · ${htCount} High-Ticket, ${erCount} Earlier leads`);
@@ -1540,9 +1627,9 @@
           }
         } catch (err) {
           const cached = lsGet(STORAGE_KEYS.cachedLeads, []);
-          if (cached.length > 0) {
-            leads = cached;
-            setSyncStatus('error', `Could not reach Google Sheet live. Showing ${cached.length} cached leads — publish Sheet to CSV in Settings or Upload CSV.`);
+          if (cached.length > 0 || customLeads.length > 0) {
+            leads = [...customLeads, ...cached];
+            setSyncStatus('error', `Could not reach Google Sheet live. Showing ${leads.length} local/cached leads — publish Sheet to CSV in Settings or Upload CSV.`);
           } else {
             leads = [];
             setSyncStatus('error', 'Could not fetch live Google Sheet (make sure it is shared/published as CSV). Use Settings to paste published CSV URLs or click Upload CSV.');
@@ -1691,10 +1778,15 @@
 
         const mapUrl = lead.mapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lead.businessName + ' ' + lead.area)}`;
 
+        const isSelected = selectedLeadIds.has(lead.id);
+
         return `
-          <article class="lead-card" data-id="${esc(lead.id)}">
+          <article class="lead-card" data-id="${esc(lead.id)}" style="${isSelected ? 'border-color: var(--green); box-shadow: 0 0 0 2px rgba(22,163,74,0.16);' : ''}">
             <div class="lead-card-header">
-              <h3 class="lead-title">${esc(lead.businessName)}</h3>
+              <div style="display:flex; align-items:flex-start; gap:8px; min-width:0;">
+                <input type="checkbox" data-action="select-lead" data-id="${esc(lead.id)}" ${isSelected ? 'checked' : ''} style="width:16px; height:16px; margin-top:3px; accent-color:var(--green); flex-shrink:0; cursor:pointer;" aria-label="Select ${esc(lead.businessName)}" />
+                <h3 class="lead-title">${esc(lead.businessName)}</h3>
+              </div>
               <select class="status-select ${statusClass(status)}" data-action="status" data-id="${esc(lead.id)}" aria-label="Status for ${esc(lead.businessName)}">
                 ${statusOptionsHtml}
               </select>
@@ -1739,11 +1831,23 @@
         `;
       }
 
+      function updateSelectionUI(visible) {
+        const count = selectedLeadIds.size;
+        el.selectedCountText.textContent = `${count} selected`;
+        el.btnClearSelection.style.display = count > 0 ? 'inline-block' : 'none';
+        el.btnStartSelectedQueue.style.display = count > 0 ? 'inline-flex' : 'none';
+        el.btnStartSelectedQueue.textContent = `▶ Send Selected Queue (${count})`;
+        el.btnStartQueue.textContent = count > 0 ? `▶ Start Queue (${count} Selected)` : '▶ Start Queue';
+        const allVisibleSelected = visible.length > 0 && visible.every(l => selectedLeadIds.has(l.id));
+        el.selectAllVisible.checked = allVisibleSelected;
+      }
+
       function render() {
         renderTabCounts();
         renderNicheChips();
         const visible = getFilteredLeads();
         renderKPIs(visible);
+        updateSelectionUI(visible);
 
         if (leads.length === 0) {
           el.leadsContainer.innerHTML = `
@@ -1788,6 +1892,14 @@
 
       // Event delegation for lead cards
       el.leadsContainer.addEventListener('change', e => {
+        const cb = e.target.closest('input[data-action="select-lead"]');
+        if (cb) {
+          const id = cb.getAttribute('data-id');
+          if (cb.checked) selectedLeadIds.add(id);
+          else selectedLeadIds.delete(id);
+          render();
+          return;
+        }
         const select = e.target.closest('select[data-action="status"]');
         if (!select) return;
         const id = select.getAttribute('data-id');
@@ -2173,7 +2285,10 @@
       }
 
       el.btnStartQueue.addEventListener('click', () => {
-        queueList = getFilteredLeads().filter(l => getLeadStatus(l) === 'To Contact');
+        const selected = leads.filter(l => selectedLeadIds.has(l.id));
+        queueList = selected.length > 0
+          ? selected
+          : getFilteredLeads().filter(l => getLeadStatus(l) === 'To Contact');
         queueIndex = 0;
         queueSentCount = 0;
         openModal('queueModal');
@@ -2182,10 +2297,67 @@
         pacingTimer = setInterval(updatePacingPill, 1000);
       });
 
+      el.btnStartSelectedQueue.addEventListener('click', () => el.btnStartQueue.click());
+
+      el.selectAllVisible.addEventListener('change', e => {
+        const visible = getFilteredLeads();
+        if (e.target.checked) visible.forEach(l => selectedLeadIds.add(l.id));
+        else visible.forEach(l => selectedLeadIds.delete(l.id));
+        render();
+      });
+
+      el.btnClearSelection.addEventListener('click', () => {
+        selectedLeadIds.clear();
+        render();
+      });
+
+      el.btnAddLead.addEventListener('click', () => {
+        document.getElementById('newLeadTab').value = activeTab === 'earlier' ? 'earlier' : 'high-ticket';
+        openModal('addLeadModal');
+        document.getElementById('newLeadName').focus();
+      });
+
+      el.addLeadForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const source = document.getElementById('newLeadTab').value;
+        const businessName = document.getElementById('newLeadName').value.trim();
+        const niche = document.getElementById('newLeadNiche').value.trim() || 'General';
+        const area = document.getElementById('newLeadArea').value.trim();
+        const phone = document.getElementById('newLeadPhone').value.trim();
+        const ratingRaw = document.getElementById('newLeadRating').value.trim();
+        const websiteStatus = document.getElementById('newLeadWebStatus').value;
+        const mapsLink = document.getElementById('newLeadMaps').value.trim();
+        const waDigits = normalizeWaDigits(phone, phone);
+        const lead = {
+          id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          source,
+          businessName,
+          niche,
+          area,
+          ratingRaw,
+          websiteStatus,
+          phone,
+          waDigits,
+          sheetMessage: '',
+          mapsLink,
+          sheetStatus: 'To Contact',
+          followUpDate: '',
+          notes: 'Added in Lead Hub'
+        };
+        lead.sheetMessage = buildDefaultMessage(lead);
+        customLeads.unshift(lead);
+        lsSet(STORAGE_KEYS.customLeads, customLeads);
+        leads.unshift(lead);
+        el.addLeadForm.reset();
+        closeModal('addLeadModal');
+        showToast(`Added "${businessName}"`, 'success');
+        render();
+      });
+
       // Initial load
       const cached = lsGet(STORAGE_KEYS.cachedLeads, []);
-      if (cached.length > 0) {
-        leads = cached;
+      if (cached.length > 0 || customLeads.length > 0) {
+        leads = [...customLeads, ...cached];
         render();
       }
       syncFromSheets(true);
