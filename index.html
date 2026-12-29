@@ -1491,7 +1491,7 @@
         return [
           'Hello Sir,',
           '',
-          "I'm Sajid from *VEBBLY* (vebbly.in).",
+          "I'm *Sajid* from VEBBLY® *vebbly.in*.",
           `I saw *${cleanName}* on Google Maps (${shortArea})${ratingLine} — ${websitePhrase}`,
           '',
           `For ${nicheLabel}, we build a complete dynamic website at just *₹9,999/- (All-Inclusive)*:`,
@@ -1503,8 +1503,8 @@
           'Shall I send a quick live demo? Reply *DEMO*',
           '',
           'Regards,',
-          '*Sajid* | VEBBLY (vebbly.in)',
-          'Email / WhatsApp: sajid@vebbly.in / +919967881994'
+          '*Sajid* | VEBBLY® *vebbly.in*',
+          'sajid@vebbly.in | +91 9967881994'
         ].join('\n');
       }
 
@@ -1582,12 +1582,20 @@
         return Boolean(st && st.clicked);
       }
 
+      function normalizeMessageBranding(msg) {
+        if (!msg) return msg;
+        return String(msg)
+          .replace(/I['’]m\s+\*?Sajid(?:\s+Noorani)?\*?\s+from\s+\*?(?:Vebbly\.in|VEBBLY(?:\s*\(vebbly\.in\))?)\*?\./gi, "I'm *Sajid* from VEBBLY® *vebbly.in*.")
+          .replace(/\*Sajid(?:\s+Noorani)?\*\s*\|\s*(?:Vebbly\.in|VEBBLY(?:\s*\(vebbly\.in\))?)/gi, '*Sajid* | VEBBLY® *vebbly.in*')
+          .replace(/(?:Call\/WhatsApp|Email\s*\/\s*WhatsApp):\s*(?:sajid@vebbly\.in\s*[\/|]\s*)?\+91\s*9967881994/gi, 'sajid@vebbly.in | +91 9967881994');
+      }
+
       function getLeadMessage(lead) {
         const st = leadState[lead.id];
         if (st && typeof st.message === 'string' && st.message.length > 0) {
           return st.message;
         }
-        return lead.sheetMessage || buildDefaultMessage(lead);
+        return normalizeMessageBranding(lead.sheetMessage || buildDefaultMessage(lead));
       }
 
       function updateLeadState(id, patch) {
