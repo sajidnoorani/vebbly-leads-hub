@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vebbly.in — One-Tap WhatsApp Lead Hub</title>
+  <link rel="icon" type="image/jpeg" href="assets/vebbly-icon.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -69,17 +70,18 @@
 
     .container {
       width: 100%;
-      max-width: 1280px;
+      max-width: 100%;
       margin: 0 auto;
-      padding: 0 16px;
+      padding: 0 28px;
     }
 
     /* Header */
     .app-header {
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-light) 100%);
+      background: linear-gradient(135deg, #0b1e36 0%, #0f2744 45%, #163b66 100%);
       color: #fff;
       padding: 20px 0 24px;
-      box-shadow: 0 4px 20px rgba(15, 39, 68, 0.18);
+      box-shadow: 0 6px 24px rgba(11, 30, 54, 0.22);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .header-top {
@@ -94,24 +96,23 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 16px;
       min-width: 0;
     }
 
-    .brand-badge {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-      color: #fff;
-      font-weight: 800;
-      font-size: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .brand-logo {
+      height: 38px;
+      width: auto;
+      display: block;
+      object-fit: contain;
       flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
-      letter-spacing: -0.02em;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
     }
 
     .brand-text h1 {
@@ -243,11 +244,17 @@
     }
 
     .kpi-card {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
-      padding: 14px 16px;
-      backdrop-filter: blur(6px);
+      padding: 15px 18px;
+      backdrop-filter: blur(8px);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      background: rgba(255, 255, 255, 0.13);
+      transform: translateY(-1px);
     }
 
     .kpi-label {
@@ -499,8 +506,14 @@
     /* Lead Grid */
     .leads-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1320px) {
+      .leads-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .lead-card {
@@ -925,6 +938,19 @@
     }
 
     @media (max-width: 680px) {
+      .container {
+        padding: 0 14px;
+      }
+      .brand-divider {
+        display: none;
+      }
+      .brand {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .brand-logo {
+        height: 30px;
+      }
       .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -956,10 +982,11 @@
     <div class="container">
       <div class="header-top">
         <div class="brand">
-          <div class="brand-badge" aria-hidden="true">W</div>
+          <img src="assets/vebbly-logo-white.png" alt="VEBBLY" class="brand-logo" />
+          <div class="brand-divider" aria-hidden="true"></div>
           <div class="brand-text">
-            <h1>Vebbly.in — One-Tap WhatsApp Lead Hub</h1>
-            <p>Sajid Noorani · +91 9967881994 · Rs. 9,999/- All-Inclusive CMS Offer</p>
+            <h1>One-Tap WhatsApp Lead Hub</h1>
+            <p>Sajid Noorani · sajid@vebbly.in · +91 9967881994 · Rs. 9,999/- All-Inclusive CMS Offer</p>
           </div>
         </div>
         <div class="header-actions">
