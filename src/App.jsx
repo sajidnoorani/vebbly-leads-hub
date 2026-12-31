@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Layout from './components/Layout.jsx';
+import LoginScreen from './components/LoginScreen.jsx';
 import LeadsPage from './pages/LeadsPage.jsx';
 import LogsPage from './pages/LogsPage.jsx';
 import SettingsPage, { DEFAULT_SETTINGS, SETTINGS_KEY, URLS_KEY } from './pages/SettingsPage.jsx';
@@ -7,6 +8,15 @@ import { gvizCsvUrl, rowsToLeads, rowsToLogs } from './utils/csv.js';
 
 const STATE_KEY = 'vebbly_lead_hub_state_v1';
 const CACHE_KEY = 'vebbly_lead_hub_cache_v1';
+const AUTH_KEY = 'vebbly_auth_session_v1';
+
+function isAuthed() {
+  try {
+    return localStorage.getItem(AUTH_KEY) === '1' || sessionStorage.getItem(AUTH_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function readJson(key, fallback) {
   try {
@@ -22,6 +32,7 @@ function readStatuses() {
 }
 
 export default function App() {
+  const [authed, setAuthed] = useState(isAuthed);
   const [activePage, setActivePage] = useState('leads');
   const [activeTab, setActiveTab] = useState('high-ticket');
   const [leads, setLeads] = useState(() => readJson(CACHE_KEY, []));
@@ -196,8 +207,29 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  if (!authed) {
+    return (
+      <LoginScreen
+        onLogin={(remember) => {
+          try {
+            if (remember) localStorage.setItem(AUTH_KEY, '1');
+            else sessionStorage.setItem(AUTH_KEY, '1');
+          } catch {}
+          setAuthed(true);
+        }}
+      />
+    );
+  }
+
   return (
     <Layout
+      onLogout={() => {
+        try {
+          localStorage.removeItem(AUTH_KEY);
+          sessionStorage.removeItem(AUTH_KEY);
+        } catch {}
+        setAuthed(false);
+      }}
       title={
         activePage === 'logs'
           ? 'Replies & Webhook Logs'

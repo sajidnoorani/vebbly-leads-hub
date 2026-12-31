@@ -20,6 +20,7 @@ export default function Sidebar({
   windowState,
   open,
   onClose,
+  onLogout,
 }) {
   const handleTab = (key) => {
     setActivePage('leads');
@@ -105,6 +106,16 @@ export default function Sidebar({
               <span>sajid@vebbly.in</span>
             </div>
           </div>
+          {onLogout && (
+            <button
+              type="button"
+              className="nav-link"
+              onClick={onLogout}
+              style={{ color: '#fca5a5', justifyContent: 'center', background: 'rgba(239,68,68,0.12)' }}
+            >
+              Logout
+            </button>
+          )}
         </div>
       </aside>
     </>

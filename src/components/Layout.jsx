@@ -36,6 +36,7 @@ export default function Layout({
   counts,
   settings,
   headerActions,
+  onLogout,
   children,
 }) {
   const startHour = settings?.startHour ?? 10;
@@ -60,6 +61,7 @@ export default function Layout({
         windowState={windowState}
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        onLogout={onLogout}
       />
       <div className="admin-content">
         <Header
