@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { STATUS_OPTIONS } from '../utils/csv.js';
 
 function statusBadgeClass(status) {
@@ -28,6 +28,16 @@ export default function LeadsPage({
   onUploadCsv,
   onExportCsv,
 }) {
+  const [expandedId, setExpandedId] = useState(null);
+  const [menuId, setMenuId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
+
+  useEffect(() => {
+    const closeMenu = () => setMenuId(null);
+    document.addEventListener('click', closeMenu);
+    return () => document.removeEventListener('click', closeMenu);
+  }, []);
+
   const total = leads.length;
   const toContact = leads.filter((l) => getStatus(l) === 'To Contact').length;
   const sent = leads.filter((l) => getStatus(l) === 'Sent').length;
@@ -36,36 +46,38 @@ export default function LeadsPage({
   ).length;
   const donePct = total > 0 ? Math.round(((sent + active) / total) * 100) : 0;
 
+  const handleCopy = (lead) => {
+    const text = lead.sheetMessage || '';
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setCopiedId(lead.id);
+    setMenuId(null);
+    setTimeout(() => setCopiedId(null), 1800);
+  };
+
   return (
     <>
       <div className="kpi-strip">
         <div className="kpi">
           <div className="kpi-label">Total Leads</div>
           <div className="kpi-val">{total}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-subtle)', marginTop: 2 }}>
-            Showing {visibleLeads.length} in this tab
-          </div>
+          <div className="kpi-sub">Showing {visibleLeads.length} in this tab</div>
         </div>
         <div className="kpi kpi-amber">
           <div className="kpi-label">Pending (Baaki Hai)</div>
           <div className="kpi-val">{toContact}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-subtle)', marginTop: 2 }}>
-            To Contact
-          </div>
+          <div className="kpi-sub">To Contact</div>
         </div>
         <div className="kpi kpi-green">
           <div className="kpi-label">WhatsApp Sent</div>
           <div className="kpi-val">{sent}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-subtle)', marginTop: 2 }}>
-            {donePct}% outreach completed
-          </div>
+          <div className="kpi-sub">{donePct}% outreach completed</div>
         </div>
         <div className="kpi kpi-purple">
           <div className="kpi-label">Replied / Demo / Closed</div>
           <div className="kpi-val">{active}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-subtle)', marginTop: 2 }}>
-            Hot &amp; active leads
-          </div>
+          <div className="kpi-sub">Hot &amp; active leads</div>
         </div>
       </div>
 
@@ -129,6 +141,8 @@ export default function LeadsPage({
         <div className="leads-grid">
           {visibleLeads.map((lead) => {
             const status = getStatus(lead);
+            const isExpanded = expandedId === lead.id;
+            const isMenuOpen = menuId === lead.id;
             const waUrl = `https://api.whatsapp.com/send?phone=${encodeURIComponent(lead.waDigits)}&text=${encodeURIComponent(lead.sheetMessage || '')}`;
             const mapUrl =
               lead.mapsLink ||
@@ -163,11 +177,25 @@ export default function LeadsPage({
                 </div>
 
                 <div className="lead-meta">
-                  {lead.area && <span>📍 {lead.area}</span>}
-                  <span>📞 {lead.phone || '+' + lead.waDigits}</span>
+                  {lead.area && <span>{lead.area}</span>}
+                  <span>{lead.phone || '+' + lead.waDigits}</span>
                 </div>
 
-                {lead.sheetMessage && <div className="msg-preview">{lead.sheetMessage}</div>}
+                {lead.sheetMessage && (
+                  <div className="collapsible-wrap">
+                    <button
+                      type="button"
+                      className={`collapse-toggle ${isExpanded ? 'open' : ''}`}
+                      onClick={() => setExpandedId(isExpanded ? null : lead.id)}
+                    >
+                      <span>{isExpanded ? 'Hide message' : 'View full message'}</span>
+                      <span className="chevron">▾</span>
+                    </button>
+                    {isExpanded && (
+                      <div className="collapse-body">{lead.sheetMessage}</div>
+                    )}
+                  </div>
+                )}
 
                 <div className="card-actions">
                   <a
@@ -175,18 +203,53 @@ export default function LeadsPage({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-primary"
+                    style={{ flex: 1 }}
                     onClick={() => {
                       if (status === 'To Contact') setStatus(lead.id, 'Sent');
                     }}
                   >
-                    {status === 'To Contact' ? 'Send WhatsApp' : `✓ ${status}`}
+                    {copiedId === lead.id
+                      ? '✓ Message Copied'
+                      : status === 'To Contact'
+                      ? 'Send WhatsApp'
+                      : `✓ ${status}`}
                   </a>
-                  <a href={`tel:+${lead.waDigits}`} className="btn btn-outline">
-                    Call
-                  </a>
-                  <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
-                    Map
-                  </a>
+
+                  <div className="menu-wrap" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      className="btn-dots"
+                      aria-label="More actions"
+                      onClick={() => setMenuId(isMenuOpen ? null : lead.id)}
+                    >
+                      ⋮
+                    </button>
+                    {isMenuOpen && (
+                      <div className="dropdown-menu">
+                        <a href={`tel:+${lead.waDigits}`} className="dropdown-item" onClick={() => setMenuId(null)}>
+                          Call Lead
+                        </a>
+                        <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="dropdown-item" onClick={() => setMenuId(null)}>
+                          Open on Google Maps
+                        </a>
+                        {lead.sheetMessage && (
+                          <button type="button" className="dropdown-item" onClick={() => handleCopy(lead)}>
+                            Copy Message
+                          </button>
+                        )}
+                        <div className="dropdown-divider" />
+                        <button type="button" className="dropdown-item" onClick={() => { setStatus(lead.id, 'Replied'); setMenuId(null); }}>
+                          Mark as Replied
+                        </button>
+                        <button type="button" className="dropdown-item" onClick={() => { setStatus(lead.id, 'Demo Shared'); setMenuId(null); }}>
+                          Mark Demo Shared
+                        </button>
+                        <button type="button" className="dropdown-item" onClick={() => { setStatus(lead.id, 'Closed'); setMenuId(null); }}>
+                          Mark as Closed
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </article>
             );
