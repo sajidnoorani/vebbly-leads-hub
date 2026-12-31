@@ -40,6 +40,19 @@ export default function Sidebar({
           <img src="./assets/vebbly-logo-white.png" alt="VEBBLY" />
         </div>
 
+        <nav className="sidebar-nav" style={{ marginBottom: 6 }}>
+          <button
+            type="button"
+            className={`nav-link ${activePage === 'dashboard' ? 'active' : ''}`}
+            onClick={() => {
+              setActivePage('dashboard');
+              onClose();
+            }}
+          >
+            <span>Dashboard</span>
+          </button>
+        </nav>
+
         <div className="sidebar-section">Pipeline</div>
         <nav className="sidebar-nav">
           {PIPELINE_TABS.map((t) => (

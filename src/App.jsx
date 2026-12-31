@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Layout from './components/Layout.jsx';
 import LoginScreen from './components/LoginScreen.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
 import LeadsPage from './pages/LeadsPage.jsx';
 import LogsPage from './pages/LogsPage.jsx';
 import SettingsPage, { DEFAULT_SETTINGS, SETTINGS_KEY, URLS_KEY } from './pages/SettingsPage.jsx';
@@ -33,7 +34,7 @@ function readStatuses() {
 
 export default function App() {
   const [authed, setAuthed] = useState(isAuthed);
-  const [activePage, setActivePage] = useState('leads');
+  const [activePage, setActivePage] = useState('dashboard');
   const [activeTab, setActiveTab] = useState('high-ticket');
   const [leads, setLeads] = useState(() => readJson(CACHE_KEY, []));
   const [logs, setLogs] = useState([]);
@@ -231,7 +232,9 @@ export default function App() {
         setAuthed(false);
       }}
       title={
-        activePage === 'logs'
+        activePage === 'dashboard'
+          ? 'Dashboard Overview'
+          : activePage === 'logs'
           ? 'Replies & Webhook Logs'
           : activePage === 'settings'
           ? 'Portal Settings'
@@ -255,7 +258,16 @@ export default function App() {
         )
       }
     >
-      {activePage === 'settings' ? (
+      {activePage === 'dashboard' ? (
+        <DashboardPage
+          leads={leads}
+          logs={logs}
+          getStatus={getStatus}
+          counts={counts}
+          onOpenTab={(t) => { setActivePage('leads'); setActiveTab(t); setNiche('All'); }}
+          onOpenLogs={() => setActivePage('logs')}
+        />
+      ) : activePage === 'settings' ? (
         <SettingsPage
           settings={settings}
           setSettings={setSettings}
