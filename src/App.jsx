@@ -5,19 +5,26 @@ import LogsPage from './pages/LogsPage.jsx';
 import { gvizCsvUrl, rowsToLeads, rowsToLogs } from './utils/csv.js';
 
 const STATE_KEY = 'vebbly_lead_hub_state_v1';
+const URLS_KEY = 'vebbly_lead_hub_urls_v1';
+const CACHE_KEY = 'vebbly_lead_hub_cache_v1';
+
+function readJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 function readStatuses() {
-  try {
-    return JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
-  } catch {
-    return {};
-  }
+  return readJson(STATE_KEY, {});
 }
 
 export default function App() {
   const [activePage, setActivePage] = useState('leads');
   const [activeTab, setActiveTab] = useState('high-ticket');
-  const [leads, setLeads] = useState([]);
+  const [leads, setLeads] = useState(() => readJson(CACHE_KEY, []));
   const [logs, setLogs] = useState([]);
   const [leadState, setLeadState] = useState(readStatuses);
   const [search, setSearch] = useState('');
@@ -46,9 +53,14 @@ export default function App() {
     setSyncText('Syncing live leads from Google Sheet...');
     setSyncError(false);
     try {
+      const savedUrls = readJson(URLS_KEY, {});
+      const htUrl = savedUrls.highTicket || gvizCsvUrl('High-Ticket Leads');
+      const erUrl = savedUrls.earlier || gvizCsvUrl('Leads');
+      const sep = (u) => (u.includes('?') ? '&' : '?');
+
       const [htRes, erRes] = await Promise.allSettled([
-        fetch(gvizCsvUrl('High-Ticket Leads') + '&_t=' + Date.now(), { cache: 'no-store' }),
-        fetch(gvizCsvUrl('Leads') + '&_t=' + Date.now(), { cache: 'no-store' }),
+        fetch(htUrl + sep(htUrl) + '_t=' + Date.now(), { cache: 'no-store' }),
+        fetch(erUrl + sep(erUrl) + '_t=' + Date.now(), { cache: 'no-store' }),
       ]);
       const next = [];
       let ht = 0, er = 0;
@@ -64,10 +76,18 @@ export default function App() {
       }
       if (!next.length) throw new Error('Empty');
       setLeads(next);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(next)); } catch {}
       setSyncText(`Live synced · ${ht} High-Ticket, ${er} Earlier leads`);
     } catch {
-      setSyncError(true);
-      setSyncText('Could not reach live Google Sheet. Publish tabs as CSV or click Upload CSV.');
+      const cached = readJson(CACHE_KEY, []);
+      if (cached.length) {
+        setLeads(cached);
+        setSyncError(true);
+        setSyncText(`Showing ${cached.length} cached leads. Live sync failed — check Sheet CSV URLs.`);
+      } else {
+        setSyncError(true);
+        setSyncText('Could not reach live Google Sheet. Publish tabs as CSV or click Upload CSV.');
+      }
     }
   }, []);
 
