@@ -91,7 +91,6 @@
         <h1>Replies &amp; Webhook Logs</h1>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="btn-icon" id="themeBtn" title="Toggle Dark Mode">◐</button>
         <button type="button" class="btn btn-primary" id="btnRefresh">Refresh Logs</button>
       </div>
     </header>
@@ -131,13 +130,6 @@
       const SHEET_ID = '1_o1_TdM5Tb1T8R69Nw3eTkLr5xklt0X5PCqJzByqphE';
       const LOGS_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Webhook Logs')}`;
       let logs = [], filterMode = 'all', searchQ = '';
-
-      // Dark mode sync
-      if (localStorage.getItem('vebbly_theme') === 'dark') document.body.classList.add('dark');
-      document.getElementById('themeBtn').addEventListener('click', () => {
-        document.body.classList.toggle('dark');
-        localStorage.setItem('vebbly_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-      });
 
       // Mobile sidebar
       const sb = document.getElementById('sidebar'), ov = document.getElementById('mobileOverlay');
