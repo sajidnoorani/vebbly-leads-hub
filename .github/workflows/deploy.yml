@@ -26,9 +26,9 @@ jobs:
       - run: npm run build
       - name: Copy static demo site into dist
         run: |
-          mkdir -p dist/demo
+          mkdir -p dist/demo dist/assets
           cp -r demo/* dist/demo/ || true
-          cp -r assets dist/assets || true
+          cp -r assets/* dist/assets/ || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
