@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS = {
   startHour: 10,
   endHour: 18,
   maxPerRun: 10,
+  intervalMinutes: 15,
   senderName: 'Sajid',
   brandName: 'VEBBLY® vebbly.in',
   email: 'sajid@vebbly.in',
@@ -41,6 +42,7 @@ export default function SettingsPage({ settings, setSettings, onSyncAll }) {
       startHour: Math.max(0, Math.min(23, Number(form.startHour) || 0)),
       endHour: Math.max(1, Math.min(24, Number(form.endHour) || 18)),
       maxPerRun: Math.max(1, Math.min(100, Number(form.maxPerRun) || 10)),
+      intervalMinutes: Number(form.intervalMinutes) || 15,
     };
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(cleaned));
@@ -127,6 +129,20 @@ export default function SettingsPage({ settings, setSettings, onSyncAll }) {
               value={form.maxPerRun}
               onChange={(e) => setForm({ ...form, maxPerRun: e.target.value })}
             />
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
+            Trigger Interval (Minutes)
+            <select
+              className="search-input"
+              value={form.intervalMinutes ?? 15}
+              onChange={(e) => setForm({ ...form, intervalMinutes: Number(e.target.value) })}
+            >
+              <option value={5}>Every 5 minutes</option>
+              <option value={10}>Every 10 minutes</option>
+              <option value={15}>Every 15 minutes</option>
+              <option value={30}>Every 30 minutes</option>
+              <option value={60}>Every 60 minutes (1 hour)</option>
+            </select>
           </label>
         </div>
       </div>
