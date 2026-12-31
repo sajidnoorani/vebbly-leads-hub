@@ -28,30 +28,44 @@ export default function LeadsPage({
   onUploadCsv,
   onExportCsv,
 }) {
-  const toContact = visibleLeads.filter((l) => getStatus(l) === 'To Contact').length;
-  const sent = visibleLeads.filter((l) => getStatus(l) === 'Sent').length;
-  const active = visibleLeads.filter((l) =>
+  const total = leads.length;
+  const toContact = leads.filter((l) => getStatus(l) === 'To Contact').length;
+  const sent = leads.filter((l) => getStatus(l) === 'Sent').length;
+  const active = leads.filter((l) =>
     ['Replied', 'Demo Shared', 'Closed'].includes(getStatus(l))
   ).length;
+  const donePct = total > 0 ? Math.round(((sent + active) / total) * 100) : 0;
 
   return (
     <>
       <div className="kpi-strip">
         <div className="kpi">
-          <div className="kpi-label">Visible Leads</div>
-          <div className="kpi-val">{visibleLeads.length}</div>
+          <div className="kpi-label">Total Leads</div>
+          <div className="kpi-val">{total}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-subtle)', marginTop: 2 }}>
+            Showing {visibleLeads.length} in this tab
+          </div>
         </div>
         <div className="kpi kpi-amber">
-          <div className="kpi-label">To Contact</div>
+          <div className="kpi-label">Pending (Baaki Hai)</div>
           <div className="kpi-val">{toContact}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-subtle)', marginTop: 2 }}>
+            To Contact
+          </div>
         </div>
         <div className="kpi kpi-green">
           <div className="kpi-label">WhatsApp Sent</div>
           <div className="kpi-val">{sent}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-subtle)', marginTop: 2 }}>
+            {donePct}% outreach completed
+          </div>
         </div>
         <div className="kpi kpi-purple">
           <div className="kpi-label">Replied / Demo / Closed</div>
           <div className="kpi-val">{active}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-subtle)', marginTop: 2 }}>
+            Hot &amp; active leads
+          </div>
         </div>
       </div>
 
