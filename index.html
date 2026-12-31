@@ -975,98 +975,338 @@
         max-width: none;
       }
     }
+
+    /* === Admin CRM Sidebar Layout === */
+    .admin-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #0b1c33 0%, #0f2744 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 18px 14px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 200;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 16px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-brand img {
+      height: 30px;
+      width: auto;
+      display: block;
+    }
+
+    .sidebar-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.45);
+      padding: 10px 10px 6px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 11px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: rgba(34, 197, 94, 0.18);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 #22c55e;
+    }
+
+    .nav-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .nav-item.active .nav-count {
+      background: #22c55e;
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .window-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .window-pill.open {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .window-pill.closed {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .admin-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-title h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      line-height: 1.2;
+    }
+
+    .topbar-title p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .admin-main .kpi-grid {
+      margin-bottom: 16px;
+    }
+
+    .admin-main .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy-light);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      backdrop-filter: none;
+    }
+
+    .admin-main .kpi-card:nth-child(2) { border-left-color: #f59e0b; }
+    .admin-main .kpi-card:nth-child(3) { border-left-color: var(--green); }
+    .admin-main .kpi-card:nth-child(4) { border-left-color: var(--purple); }
+
+    .admin-main .kpi-label {
+      color: var(--text-subtle);
+    }
+
+    .admin-main .kpi-value {
+      color: var(--navy-dark);
+    }
+
+    .tabs-bar { display: none; }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        left: -270px;
+        top: 0;
+        bottom: 0;
+        transition: left 0.2s ease;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.3);
+      }
+      .sidebar.open { left: 0; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+      .topbar { padding: 12px 16px; }
+    }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="container">
-      <div class="header-top">
-        <div class="brand">
-          <img src="assets/vebbly-logo-white.png" alt="VEBBLY" class="brand-logo" />
-          <div class="brand-divider" aria-hidden="true"></div>
-          <div class="brand-text">
-            <h1>One-Tap WhatsApp Lead Hub</h1>
-            <p>Sajid Noorani · sajid@vebbly.in · +91 9967881994 · Rs. 9,999/- All-Inclusive CMS Offer</p>
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar Navigation">
+      <div class="sidebar-brand">
+        <img src="assets/vebbly-logo-white.png" alt="VEBBLY" />
+      </div>
+
+      <div class="sidebar-label">Pipeline</div>
+      <nav class="sidebar-nav" role="tablist">
+        <button type="button" class="nav-item tab-btn active" role="tab" data-tab="high-ticket">
+          <span>High-Ticket Leads</span>
+          <span class="nav-count" id="tabCountHigh">0</span>
+        </button>
+        <button type="button" class="nav-item tab-btn" role="tab" data-tab="earlier">
+          <span>Earlier Leads</span>
+          <span class="nav-count" id="tabCountEarlier">0</span>
+        </button>
+        <button type="button" class="nav-item tab-btn" role="tab" data-tab="sent">
+          <span>Sent</span>
+          <span class="nav-count" id="tabCountSent">0</span>
+        </button>
+        <button type="button" class="nav-item tab-btn" role="tab" data-tab="replied">
+          <span>Replied</span>
+          <span class="nav-count" id="tabCountReplied">0</span>
+        </button>
+        <button type="button" class="nav-item tab-btn" role="tab" data-tab="demo-shared">
+          <span>Demo Shared</span>
+          <span class="nav-count" id="tabCountDemo">0</span>
+        </button>
+        <button type="button" class="nav-item tab-btn" role="tab" data-tab="closed">
+          <span>Closed</span>
+          <span class="nav-count" id="tabCountClosed">0</span>
+        </button>
+        <button type="button" class="nav-item tab-btn" role="tab" data-tab="not-interested">
+          <span>Not Interested</span>
+          <span class="nav-count" id="tabCountNotInt">0</span>
+        </button>
+        <button type="button" class="nav-item tab-btn" role="tab" data-tab="all">
+          <span>All Leads</span>
+          <span class="nav-count" id="tabCountAll">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-label" style="margin-top:14px;">Tools &amp; Links</div>
+      <div class="sidebar-nav">
+        <a class="nav-item" href="logs.html"><span>Replies &amp; Logs</span></a>
+        <a class="nav-item" href="https://docs.google.com/spreadsheets/d/1_o1_TdM5Tb1T8R69Nw3eTkLr5xklt0X5PCqJzByqphE/edit" target="_blank" rel="noopener noreferrer"><span>Open Google Sheet</span></a>
+        <button type="button" class="nav-item" id="btnAddLead"><span>+ Add Lead</span></button>
+        <button type="button" class="nav-item" id="btnExport"><span>Export CSV</span></button>
+        <button type="button" class="nav-item" id="btnSettings"><span>Settings</span></button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="window-pill open" id="sendingWindowPill">
+          <span id="sendingWindowText">Checking 10 AM – 6 PM IST...</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">☰</button>
+          <div class="topbar-title">
+            <h1>WhatsApp Lead Hub</h1>
+            <p>Sajid Noorani · sajid@vebbly.in · +91 9967881994 · Rs. 9,999/- CMS Offer</p>
           </div>
         </div>
         <div class="header-actions">
           <button type="button" class="btn btn-queue" id="btnStartQueue">▶ Start Queue</button>
-          <a class="btn btn-header-ghost" href="logs.html">Replies &amp; Logs</a>
-          <button type="button" class="btn btn-header-ghost" id="btnAddLead">+ Add Lead</button>
-          <a class="btn btn-header-ghost" href="https://docs.google.com/spreadsheets/d/1_o1_TdM5Tb1T8R69Nw3eTkLr5xklt0X5PCqJzByqphE/edit" target="_blank" rel="noopener noreferrer">Open Google Sheet</a>
-          <button type="button" class="btn btn-header-ghost" id="btnRefresh">Refresh Leads</button>
-          <button type="button" class="btn btn-header-ghost" id="btnExport">Export CSV</button>
-          <button type="button" class="btn btn-header-ghost" id="btnSettings" title="CSV URLs & Import">Settings</button>
+          <button type="button" class="btn btn-outline" id="btnRefresh">Refresh Leads</button>
         </div>
-      </div>
+      </header>
 
-      <div class="kpi-grid" aria-label="Lead statistics">
-        <div class="kpi-card">
-          <div class="kpi-label">Visible Leads</div>
-          <div class="kpi-value" id="kpiVisible">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">To Contact</div>
-          <div class="kpi-value" id="kpiToContact">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">WhatsApp Sent</div>
-          <div class="kpi-value" id="kpiSent">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Replied / Demo / Closed</div>
-          <div class="kpi-value" id="kpiActive">0</div>
-        </div>
-      </div>
-    </div>
-  </header>
+      <main class="main">
+        <div class="container">
+          <div class="kpi-grid" aria-label="Lead statistics">
+            <div class="kpi-card">
+              <div class="kpi-label">Visible Leads</div>
+              <div class="kpi-value" id="kpiVisible">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">To Contact</div>
+              <div class="kpi-value" id="kpiToContact">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">WhatsApp Sent</div>
+              <div class="kpi-value" id="kpiSent">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Replied / Demo / Closed</div>
+              <div class="kpi-value" id="kpiActive">0</div>
+            </div>
+          </div>
 
-  <main class="main">
-    <div class="container">
-      <div class="sync-banner" id="syncBanner">
-        <div class="sync-status">
-          <span class="dot loading" id="syncDot"></span>
-          <span id="syncText">Connecting to live Google Sheet...</span>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-            Upload CSV
-            <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
-          </label>
-          <button type="button" class="btn btn-outline btn-sm" id="btnOpenSettingsInline">Sheet URLs</button>
-        </div>
-      </div>
+          <div class="sync-banner" id="syncBanner">
+            <div class="sync-status">
+              <span class="dot loading" id="syncDot"></span>
+              <span id="syncText">Connecting to live Google Sheet...</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                Upload CSV
+                <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" id="btnOpenSettingsInline">Sheet URLs</button>
+            </div>
+          </div>
 
-      <div class="tabs-bar">
-        <div class="tabs" role="tablist" aria-label="Lead tabs">
-          <button type="button" class="tab-btn active" role="tab" data-tab="high-ticket">
-            High-Ticket Leads <span class="tab-count" id="tabCountHigh">0</span>
-          </button>
-          <button type="button" class="tab-btn" role="tab" data-tab="earlier">
-            Earlier Leads <span class="tab-count" id="tabCountEarlier">0</span>
-          </button>
-          <button type="button" class="tab-btn" role="tab" data-tab="sent">
-            Sent <span class="tab-count" id="tabCountSent">0</span>
-          </button>
-          <button type="button" class="tab-btn" role="tab" data-tab="replied">
-            Replied <span class="tab-count" id="tabCountReplied">0</span>
-          </button>
-          <button type="button" class="tab-btn" role="tab" data-tab="demo-shared">
-            Demo Shared <span class="tab-count" id="tabCountDemo">0</span>
-          </button>
-          <button type="button" class="tab-btn" role="tab" data-tab="closed">
-            Closed <span class="tab-count" id="tabCountClosed">0</span>
-          </button>
-          <button type="button" class="tab-btn" role="tab" data-tab="not-interested">
-            Not Interested <span class="tab-count" id="tabCountNotInt">0</span>
-          </button>
-          <button type="button" class="tab-btn" role="tab" data-tab="all">
-            All Leads <span class="tab-count" id="tabCountAll">0</span>
-          </button>
-        </div>
-      </div>
-
-      <section class="toolbar-card" aria-label="Filters">
+          <section class="toolbar-card" aria-label="Filters">
         <div class="filter-row">
           <input type="search" class="input" id="searchInput" placeholder="Search business name, area, phone, niche, website status..." />
           <select class="select" id="statusFilter" aria-label="Filter by status">
@@ -1110,8 +1350,10 @@
       </section>
 
       <section id="leadsContainer" aria-live="polite"></section>
+        </div>
+      </main>
     </div>
-  </main>
+  </div>
 
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -1563,14 +1805,17 @@
 
         dataRows.forEach((cols, idx) => {
           const businessName = (cols[0] || '').trim();
+          const rawNiche = (cols[1] || '').trim();
           if (!businessName) return;
-          if (/^summary\b/i.test(businessName)) return;
+          if (/^(summary|total|count|breakdown)\b/i.test(businessName)) return;
+          if (/^\d+$/.test(rawNiche) || /^count$/i.test(rawNiche)) return;
+          if (!String(cols[5] || '').trim() && !String(cols[6] || '').trim()) return;
 
           const lead = {
             id: makeLeadId(source, cols, idx),
             source, // 'high-ticket' | 'earlier'
             businessName,
-            niche: (cols[1] || '').trim() || 'General',
+            niche: rawNiche || 'General',
             area: (cols[2] || '').trim(),
             ratingRaw: (cols[3] || '').trim(),
             websiteStatus: (cols[4] || '').trim() || 'No Website',
@@ -2419,6 +2664,35 @@
         showToast(`Added "${businessName}"`, 'success');
         render();
       });
+
+      // Mobile sidebar toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const sidebar = document.getElementById('sidebar');
+      if (mobileMenuBtn && sidebar) {
+        mobileMenuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+        document.querySelectorAll('.sidebar .tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => sidebar.classList.remove('open'));
+        });
+      }
+
+      // Live 10:00 AM – 6:00 PM IST sending window indicator
+      function updateSendingWindow() {
+        const pill = document.getElementById('sendingWindowPill');
+        const txt = document.getElementById('sendingWindowText');
+        if (!pill || !txt) return;
+        const now = new Date();
+        const istHour = Number(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false }));
+        const istTime = now.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
+        if (istHour >= 10 && istHour < 18) {
+          pill.className = 'window-pill open';
+          txt.textContent = `Sending Active · ${istTime} IST (10 AM–6 PM)`;
+        } else {
+          pill.className = 'window-pill closed';
+          txt.textContent = `Paused · ${istTime} IST (Resumes 10 AM)`;
+        }
+      }
+      updateSendingWindow();
+      setInterval(updateSendingWindow, 30000);
 
       // Initial load
       const cached = lsGet(STORAGE_KEYS.cachedLeads, []);
