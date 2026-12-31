@@ -66,6 +66,16 @@ export default function Sidebar({
           >
             <span>Replies &amp; Logs</span>
           </button>
+          <button
+            type="button"
+            className={`nav-link ${activePage === 'settings' ? 'active' : ''}`}
+            onClick={() => {
+              setActivePage('settings');
+              onClose();
+            }}
+          >
+            <span>Settings</span>
+          </button>
           <a
             className="nav-link"
             href="./demo/boxit-packaging/index.html"

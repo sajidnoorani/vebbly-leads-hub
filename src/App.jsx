@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Layout from './components/Layout.jsx';
 import LeadsPage from './pages/LeadsPage.jsx';
 import LogsPage from './pages/LogsPage.jsx';
+import SettingsPage, { DEFAULT_SETTINGS, SETTINGS_KEY, URLS_KEY } from './pages/SettingsPage.jsx';
 import { gvizCsvUrl, rowsToLeads, rowsToLogs } from './utils/csv.js';
 
 const STATE_KEY = 'vebbly_lead_hub_state_v1';
-const URLS_KEY = 'vebbly_lead_hub_urls_v1';
 const CACHE_KEY = 'vebbly_lead_hub_cache_v1';
 
 function readJson(key, fallback) {
@@ -27,6 +27,7 @@ export default function App() {
   const [leads, setLeads] = useState(() => readJson(CACHE_KEY, []));
   const [logs, setLogs] = useState([]);
   const [leadState, setLeadState] = useState(readStatuses);
+  const [settings, setSettings] = useState(() => ({ ...DEFAULT_SETTINGS, ...readJson(SETTINGS_KEY, {}) }));
   const [search, setSearch] = useState('');
   const [niche, setNiche] = useState('All');
   const [syncText, setSyncText] = useState('Connecting to Google Sheet...');
@@ -197,23 +198,38 @@ export default function App() {
 
   return (
     <Layout
-      title={activePage === 'logs' ? 'Replies & Webhook Logs' : 'WhatsApp Lead Hub'}
+      title={
+        activePage === 'logs'
+          ? 'Replies & Webhook Logs'
+          : activePage === 'settings'
+          ? 'Portal Settings'
+          : 'WhatsApp Lead Hub'
+      }
       activePage={activePage}
       setActivePage={setActivePage}
       activeTab={activeTab}
       setActiveTab={(t) => { setActiveTab(t); setNiche('All'); }}
       counts={counts}
+      settings={settings}
       headerActions={
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={activePage === 'logs' ? syncLogs : syncLeads}
-        >
-          {activePage === 'logs' ? 'Refresh Logs' : 'Refresh Leads'}
-        </button>
+        activePage !== 'settings' && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={activePage === 'logs' ? syncLogs : syncLeads}
+          >
+            {activePage === 'logs' ? 'Refresh Logs' : 'Refresh Leads'}
+          </button>
+        )
       }
     >
-      {activePage === 'logs' ? (
+      {activePage === 'settings' ? (
+        <SettingsPage
+          settings={settings}
+          setSettings={setSettings}
+          onSyncAll={() => { syncLeads(); syncLogs(); }}
+        />
+      ) : activePage === 'logs' ? (
         <LogsPage
           logs={logs}
           syncText={logSyncText}

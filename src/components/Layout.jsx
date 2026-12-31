@@ -3,7 +3,14 @@ import Sidebar from './Sidebar.jsx';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 
-function getWindowState() {
+function fmtHr(h) {
+  const h24 = ((h % 24) + 24) % 24;
+  const ampm = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12} ${ampm}`;
+}
+
+function getWindowState(startHour = 10, endHour = 18) {
   const now = new Date();
   const hr = Number(
     now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false })
@@ -14,10 +21,10 @@ function getWindowState() {
     minute: '2-digit',
     hour12: true,
   });
-  if (hr >= 10 && hr < 18) {
-    return { isOpen: true, label: `Active · ${tm} IST (10 AM–6 PM)` };
+  if (hr >= startHour && hr < endHour) {
+    return { isOpen: true, label: `Active · ${tm} IST (${fmtHr(startHour)}–${fmtHr(endHour)})` };
   }
-  return { isOpen: false, label: `Paused · ${tm} IST (Next 10 AM)` };
+  return { isOpen: false, label: `Paused · ${tm} IST (Next ${fmtHr(startHour)})` };
 }
 
 export default function Layout({
@@ -27,16 +34,20 @@ export default function Layout({
   activeTab,
   setActiveTab,
   counts,
+  settings,
   headerActions,
   children,
 }) {
+  const startHour = settings?.startHour ?? 10;
+  const endHour = settings?.endHour ?? 18;
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [windowState, setWindowState] = useState(getWindowState);
+  const [windowState, setWindowState] = useState(() => getWindowState(startHour, endHour));
 
   useEffect(() => {
-    const id = setInterval(() => setWindowState(getWindowState()), 30000);
+    setWindowState(getWindowState(startHour, endHour));
+    const id = setInterval(() => setWindowState(getWindowState(startHour, endHour)), 30000);
     return () => clearInterval(id);
-  }, []);
+  }, [startHour, endHour]);
 
   return (
     <>
