@@ -87,6 +87,14 @@ export default function Sidebar({
           </a>
           <a
             className="nav-link"
+            href="https://share.gemini.google/y4gNSi28gEYR"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Generate Leads (Gemini)</span>
+          </a>
+          <a
+            className="nav-link"
             href="https://docs.google.com/spreadsheets/d/1_o1_TdM5Tb1T8R69Nw3eTkLr5xklt0X5PCqJzByqphE/edit"
             target="_blank"
             rel="noopener noreferrer"
