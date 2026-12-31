@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Replies &amp; Logs — Vebbly.in</title>
+  <link rel="icon" type="image/jpeg" href="assets/vebbly-icon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-dark: #0f2744;
+      --navy-light: #163b66;
+      --canvas: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --green-text: #166534;
+      --purple-soft: #f3e8ff;
+      --purple-text: #6b21a8;
+      --amber-soft: #fef3c7;
+      --amber-text: #92400e;
+      --blue-soft: #dbeafe;
+      --blue-text: #1e40af;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--canvas);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; font-size: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #0b1e36 0%, #0f2744 45%, #163b66 100%);
+      color: #fff;
+      padding: 20px 0 24px;
+      box-shadow: 0 6px 24px rgba(11, 30, 54, 0.22);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 30px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.2vw, 22px);
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-green:hover { background: #15803d; }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label { font-size: 12px; color: rgba(255, 255, 255, 0.78); margin-bottom: 4px; }
+    .kpi-value { font-size: 26px; font-weight: 800; line-height: 1.1; }
+
+    .main { padding: 20px 0 48px; }
+
+    .sync-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+    }
+
+    .sync-banner.error {
+      background: var(--amber-soft);
+      border-color: #fcd34d;
+      color: var(--amber-text);
+    }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--navy-dark); color: #fff; }
+
+    .search-input {
+      min-width: 240px;
+      flex: 1 1 260px;
+      max-width: 380px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .logs-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .log-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-card.is-demo {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.14);
+    }
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .phone {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .time {
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-msg { background: var(--purple-soft); color: var(--purple-text); }
+    .badge-demo { background: var(--amber-soft); color: var(--amber-text); }
+    .badge-status { background: var(--blue-soft); color: var(--blue-text); }
+
+    .msg-body {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .empty {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 46px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (max-width: 960px) {
+      .logs-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .container { padding: 0 14px; }
+      .brand-divider { display: none; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <img src="assets/vebbly-logo-white.png" alt="VEBBLY" class="brand-logo" />
+          <div class="brand-divider" aria-hidden="true"></div>
+          <div>
+            <h1>WhatsApp Replies &amp; Message Logs</h1>
+            <p>Live Webhook Feed · Incoming Replies, Demo Requests &amp; Status Events</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="index.html" class="btn btn-ghost">← Back to Lead Hub</a>
+          <a href="https://docs.google.com/spreadsheets/d/1_o1_TdM5Tb1T8R69Nw3eTkLr5xklt0X5PCqJzByqphE/edit" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Open Google Sheet</a>
+          <button type="button" class="btn btn-green" id="btnRefresh">Refresh Logs</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Events</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Incoming Replies</div>
+          <div class="kpi-value" id="kpiReplies">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Demo Requests</div>
+          <div class="kpi-value" id="kpiDemos">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Delivery / Status Logs</div>
+          <div class="kpi-value" id="kpiStatuses">0</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="sync-banner" id="syncBanner">
+        <span id="syncText">Fetching live events from "Webhook Logs" sheet tab...</span>
+        <label class="btn btn-outline" style="padding:5px 10px; font-size:12px; cursor:pointer;">
+          Upload Logs CSV
+          <input type="file" id="csvInput" accept=".csv,text/csv" style="display:none;" />
+        </label>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips" role="tablist">
+          <button type="button" class="chip active" data-filter="all">All Events</button>
+          <button type="button" class="chip" data-filter="reply">Incoming Replies</button>
+          <button type="button" class="chip" data-filter="demo">Demo Requests</button>
+          <button type="button" class="chip" data-filter="status">Status Logs</button>
+        </div>
+        <input type="search" class="search-input" id="searchInput" placeholder="Search phone number or message text..." />
+      </div>
+
+      <section id="logsContainer"></section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SHEET_ID = '1_o1_TdM5Tb1T8R69Nw3eTkLr5xklt0X5PCqJzByqphE';
+      const LOGS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Webhook Logs')}`;
+
+      let logs = [];
+      let filterMode = 'all';
+      let searchQ = '';
+
+      const el = {
+        kpiTotal: document.getElementById('kpiTotal'),
+        kpiReplies: document.getElementById('kpiReplies'),
+        kpiDemos: document.getElementById('kpiDemos'),
+        kpiStatuses: document.getElementById('kpiStatuses'),
+        syncBanner: document.getElementById('syncBanner'),
+        syncText: document.getElementById('syncText'),
+        logsContainer: document.getElementById('logsContainer'),
+        searchInput: document.getElementById('searchInput'),
+        btnRefresh: document.getElementById('btnRefresh'),
+        csvInput: document.getElementById('csvInput')
+      };
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') { cell += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else cell += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { row.push(cell); cell = ''; }
+            else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+            else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+            else cell += ch;
+          }
+        }
+        if (cell.length || row.length) { row.push(cell); rows.push(row); }
+        return rows;
+      }
+
+      function isDemoRequest(text) {
+        return /\b(demo|sample|website|price|cost|interested|call|yes)\b/i.test(text || '');
+      }
+
+      function rowsToLogs(csvText) {
+        const rows = parseCSV(csvText);
+        if (rows.length <= 1) return [];
+        const items = [];
+        for (let i = rows.length - 1; i >= 1; i--) {
+          const r = rows[i];
+          const timestamp = (r[0] || '').trim();
+          const event = (r[1] || '').trim().toLowerCase();
+          const phone = String(r[2] || '').replace(/\D/g, '');
+          const text = (r[3] || '').trim();
+          if (!timestamp && !event && !phone && !text) continue;
+          const isReply = event === 'message' || event === 'sentmessagereplied';
+          items.push({
+            timestamp,
+            event: event || 'event',
+            phone,
+            text,
+            isReply,
+            isDemo: isReply && isDemoRequest(text)
+          });
+        }
+        return items;
+      }
+
+      function render() {
+        const replies = logs.filter(l => l.isReply);
+        const demos = logs.filter(l => l.isDemo);
+        const statuses = logs.filter(l => !l.isReply);
+
+        el.kpiTotal.textContent = logs.length;
+        el.kpiReplies.textContent = replies.length;
+        el.kpiDemos.textContent = demos.length;
+        el.kpiStatuses.textContent = statuses.length;
+
+        const q = searchQ.trim().toLowerCase();
+        const visible = logs.filter(l => {
+          if (filterMode === 'reply' && !l.isReply) return false;
+          if (filterMode === 'demo' && !l.isDemo) return false;
+          if (filterMode === 'status' && l.isReply) return false;
+          if (q && !(l.phone.includes(q) || l.text.toLowerCase().includes(q) || l.event.includes(q))) return false;
+          return true;
+        });
+
+        if (!logs.length) {
+          el.logsContainer.innerHTML = `
+            <div class="empty">
+              <h3>No webhook logs yet</h3>
+              <p>As soon as Meta sends delivery updates or a lead replies on WhatsApp, events will appear here from your <strong>Webhook Logs</strong> tab.</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (!visible.length) {
+          el.logsContainer.innerHTML = `<div class="empty"><h3>No matching events</h3><p>Try switching the filter tab or clearing your search.</p></div>`;
+          return;
+        }
+
+        el.logsContainer.innerHTML = `<div class="logs-list">${visible.map(l => {
+          const waText = encodeURIComponent('Hello Sir,\n\nThank you for your reply! Here is your website demo from VEBBLY® (vebbly.in):\n\nRegards,\n*Sajid* | +91 9967881994');
+          const waUrl = l.phone ? `https://api.whatsapp.com/send?phone=${l.phone}&text=${waText}` : '#';
+          return `
+            <article class="log-card ${l.isDemo ? 'is-demo' : ''}">
+              <div class="log-head">
+                <span class="phone">${l.phone ? '+' + esc(l.phone) : 'Unknown Number'}</span>
+                <span class="time">${esc(l.timestamp)}</span>
+              </div>
+              <div class="badges">
+                ${l.isDemo ? '<span class="badge badge-demo">Demo / Interested</span>' : ''}
+                <span class="badge ${l.isReply ? 'badge-msg' : 'badge-status'}">${esc(l.event)}</span>
+              </div>
+              ${l.text ? `<div class="msg-body">${esc(l.text)}</div>` : ''}
+              ${l.phone ? `
+                <div class="actions">
+                  <a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="padding:7px 12px; font-size:12.5px;">Reply on WhatsApp</a>
+                  <a href="tel:+${esc(l.phone)}" class="btn btn-outline" style="padding:7px 12px; font-size:12.5px;">Call</a>
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('')}</div>`;
+      }
+
+      async function fetchLogs() {
+        el.syncBanner.className = 'sync-banner';
+        el.syncText.textContent = 'Refreshing live logs from Google Sheet...';
+        try {
+          const res = await fetch(LOGS_CSV_URL + '&_t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const text = await res.text();
+          logs = rowsToLogs(text);
+          const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          el.syncText.textContent = `Live synced at ${t} · ${logs.length} event(s) from "Webhook Logs"`;
+        } catch (e) {
+          el.syncBanner.className = 'sync-banner error';
+          el.syncText.textContent = 'Could not fetch "Webhook Logs" tab directly. Make sure the Google Sheet is published/shared as CSV, or click Upload Logs CSV.';
+        }
+        render();
+      }
+
+      document.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          filterMode = btn.getAttribute('data-filter');
+          render();
+        });
+      });
+
+      el.searchInput.addEventListener('input', e => {
+        searchQ = e.target.value;
+        render();
+      });
+
+      el.btnRefresh.addEventListener('click', fetchLogs);
+
+      el.csvInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          logs = rowsToLogs(ev.target.result || '');
+          el.syncBanner.className = 'sync-banner';
+          el.syncText.textContent = `Imported ${logs.length} log(s) from "${file.name}"`;
+          render();
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      fetchLogs();
+    })();
+  </script>
+</body>
+</html>
