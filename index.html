@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
   <style>
     :root {
       --navy-dark: #0f2744;
@@ -1266,6 +1267,7 @@
           </div>
         </div>
         <div class="header-actions">
+          <button type="button" class="btn-icon" id="themeToggleBtn" title="Toggle Dark Mode">◐</button>
           <button type="button" class="btn btn-queue" id="btnStartQueue">▶ Start Queue</button>
           <button type="button" class="btn btn-outline" id="btnRefresh">Refresh Leads</button>
         </div>
@@ -2663,6 +2665,26 @@
         closeModal('addLeadModal');
         showToast(`Added "${businessName}"`, 'success');
         render();
+      });
+
+      // Dark mode toggle (persisted)
+      if (localStorage.getItem('vebbly_theme') === 'dark') {
+        document.body.classList.add('dark');
+      }
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+          document.body.classList.toggle('dark');
+          localStorage.setItem('vebbly_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+        });
+      }
+
+      // Keyboard shortcut: press "/" to focus search
+      document.addEventListener('keydown', e => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          el.searchInput.focus();
+        }
       });
 
       // Mobile sidebar toggle
