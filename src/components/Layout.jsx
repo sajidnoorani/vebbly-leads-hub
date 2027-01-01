@@ -35,6 +35,8 @@ export default function Layout({
   setActiveTab,
   counts,
   settings,
+  isSyncing,
+  syncProgress,
   headerActions,
   onLogout,
   children,
@@ -69,6 +71,14 @@ export default function Layout({
           onMenuClick={() => setSidebarOpen((v) => !v)}
           actions={headerActions}
         />
+        {(isSyncing || syncProgress > 0) && (
+          <div className="live-progress-track" aria-label="Sync progress">
+            <div
+              className="live-progress-bar"
+              style={{ width: `${syncProgress}%` }}
+            />
+          </div>
+        )}
         <main className="page-body">{children}</main>
         <Footer />
       </div>

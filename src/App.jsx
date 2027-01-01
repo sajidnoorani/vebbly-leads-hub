@@ -47,6 +47,8 @@ export default function App() {
   const [syncError, setSyncError] = useState(false);
   const [logSyncText, setLogSyncText] = useState('Connecting to "Webhook Logs"...');
   const [logSyncError, setLogSyncError] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncProgress, setSyncProgress] = useState(0);
 
   const getStatus = useCallback(
     (lead) => leadState[lead.id]?.status || lead.sheetStatus || 'To Contact',
@@ -64,6 +66,8 @@ export default function App() {
   }, []);
 
   const syncLeads = useCallback(async () => {
+    setIsSyncing(true);
+    setSyncProgress(20);
     setSyncText('Syncing live leads from Google Sheet...');
     setSyncError(false);
     try {
@@ -72,10 +76,12 @@ export default function App() {
       const erUrl = savedUrls.earlier || gvizCsvUrl('Leads');
       const sep = (u) => (u.includes('?') ? '&' : '?');
 
+      setSyncProgress(50);
       const [htRes, erRes] = await Promise.allSettled([
         fetch(htUrl + sep(htUrl) + '_t=' + Date.now(), { cache: 'no-store' }),
         fetch(erUrl + sep(erUrl) + '_t=' + Date.now(), { cache: 'no-store' }),
       ]);
+      setSyncProgress(85);
       const next = [];
       let ht = 0, er = 0;
       if (htRes.status === 'fulfilled' && htRes.value.ok) {
@@ -91,7 +97,8 @@ export default function App() {
       if (!next.length) throw new Error('Empty');
       setLeads(next);
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(next)); } catch {}
-      setSyncText(`Live synced · ${ht} High-Ticket, ${er} Earlier leads`);
+      const tm = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      setSyncText(`Live synced at ${tm} · ${ht} High-Ticket, ${er} Earlier leads`);
     } catch {
       const cached = readJson(CACHE_KEY, []);
       if (cached.length) {
@@ -102,21 +109,34 @@ export default function App() {
         setSyncError(true);
         setSyncText('Could not reach live Google Sheet. Publish tabs as CSV or click Upload CSV.');
       }
+    } finally {
+      setSyncProgress(100);
+      setTimeout(() => { setIsSyncing(false); setSyncProgress(0); }, 550);
     }
   }, []);
 
   const syncLogs = useCallback(async () => {
+    setIsSyncing(true);
+    setSyncProgress(30);
     setLogSyncText('Refreshing "Webhook Logs"...');
     setLogSyncError(false);
     try {
-      const res = await fetch(gvizCsvUrl('Webhook Logs') + '&_t=' + Date.now(), { cache: 'no-store' });
+      const savedUrls = readJson(URLS_KEY, {});
+      const logUrl = savedUrls.logs || gvizCsvUrl('Webhook Logs');
+      const sep = logUrl.includes('?') ? '&' : '?';
+      const res = await fetch(logUrl + sep + '_t=' + Date.now(), { cache: 'no-store' });
+      setSyncProgress(80);
       if (!res.ok) throw new Error();
       const parsed = rowsToLogs(await res.text());
       setLogs(parsed);
-      setLogSyncText(`Live synced · ${parsed.length} event(s) from "Webhook Logs"`);
+      const tm = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      setLogSyncText(`Live synced at ${tm} · ${parsed.length} event(s) from "Webhook Logs"`);
     } catch {
       setLogSyncError(true);
       setLogSyncText('Publish "Webhook Logs" tab as CSV in Google Sheets or upload CSV.');
+    } finally {
+      setSyncProgress(100);
+      setTimeout(() => { setIsSyncing(false); setSyncProgress(0); }, 550);
     }
   }, []);
 
@@ -249,14 +269,21 @@ export default function App() {
       setActiveTab={(t) => { setActiveTab(t); setNiche('All'); }}
       counts={counts}
       settings={settings}
+      isSyncing={isSyncing}
+      syncProgress={syncProgress}
       headerActions={
         activePage !== 'settings' && (
           <button
             type="button"
             className="btn btn-primary"
+            disabled={isSyncing}
             onClick={activePage === 'logs' ? syncLogs : syncLeads}
           >
-            {activePage === 'logs' ? 'Refresh Logs' : 'Refresh Leads'}
+            {isSyncing
+              ? '↻ Refreshing...'
+              : activePage === 'logs'
+              ? 'Refresh Logs'
+              : 'Refresh Leads'}
           </button>
         )
       }
