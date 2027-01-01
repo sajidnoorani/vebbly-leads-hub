@@ -4,6 +4,7 @@ import LoginScreen from './components/LoginScreen.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LeadsPage from './pages/LeadsPage.jsx';
 import LogsPage from './pages/LogsPage.jsx';
+import ReportPage from './pages/ReportPage.jsx';
 import SettingsPage, { DEFAULT_SETTINGS, SETTINGS_KEY, URLS_KEY } from './pages/SettingsPage.jsx';
 import { gvizCsvUrl, rowsToLeads, rowsToLogs } from './utils/csv.js';
 
@@ -234,6 +235,8 @@ export default function App() {
       title={
         activePage === 'dashboard'
           ? 'Dashboard Overview'
+          : activePage === 'report'
+          ? 'Detailed Report'
           : activePage === 'logs'
           ? 'Replies & Webhook Logs'
           : activePage === 'settings'
@@ -266,6 +269,13 @@ export default function App() {
           counts={counts}
           onOpenTab={(t) => { setActivePage('leads'); setActiveTab(t); setNiche('All'); }}
           onOpenLogs={() => setActivePage('logs')}
+        />
+      ) : activePage === 'report' ? (
+        <ReportPage
+          leads={leads}
+          logs={logs}
+          getStatus={getStatus}
+          onExportCsv={handleExportCsv}
         />
       ) : activePage === 'settings' ? (
         <SettingsPage

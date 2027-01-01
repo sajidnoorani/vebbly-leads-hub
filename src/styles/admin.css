@@ -627,3 +627,10 @@ button, input, select { font-family: inherit; }
   .topbar { padding: 0 16px; }
   .page-body { padding: 16px 16px 28px; }
 }
+
+@media print {
+  .sidebar, .topbar, .admin-footer, .no-print, .mobile-overlay { display: none !important; }
+  .admin-content { margin-left: 0 !important; }
+  .page-body { padding: 0 !important; }
+  body { background: #fff !important; }
+}

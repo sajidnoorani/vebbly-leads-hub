@@ -82,6 +82,16 @@ export default function Sidebar({
           </button>
           <button
             type="button"
+            className={`nav-link ${activePage === 'report' ? 'active' : ''}`}
+            onClick={() => {
+              setActivePage('report');
+              onClose();
+            }}
+          >
+            <span>Reports</span>
+          </button>
+          <button
+            type="button"
             className={`nav-link ${activePage === 'settings' ? 'active' : ''}`}
             onClick={() => {
               setActivePage('settings');
