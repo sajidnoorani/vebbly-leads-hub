@@ -51,6 +51,12 @@ Shall I send a quick live demo? Reply *DEMO*
 Regards,
 *Sajid* | ${s.brandName}
 ${s.email} | ${s.phone}`,
+  new_chat_v1: (s) => `Hi Boxit Packaging,
+
+This is an automated update from *${s.brandName}*.
+We're following up regarding your inquiry for a dynamic business website.
+
+Please reply or contact us at ${s.email} | ${s.phone}.`,
 };
 
 function readJson(key, fallback) {
@@ -179,6 +185,7 @@ export default function SettingsPage({ settings, setSettings, onSyncAll }) {
               <select className="search-input" style={{ maxWidth: '100%' }} value={form.templateName} onChange={(e) => setForm({ ...form, templateName: e.target.value })}>
                 <option value="vebbly_cms_offer_v2">vebbly_cms_offer_v2 (Direct + "I am interested")</option>
                 <option value="vebbly_cms_offer">vebbly_cms_offer (Demo offer)</option>
+                <option value="new_chat_v1">new_chat_v1 (Utility / Follow-up)</option>
               </select>
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
