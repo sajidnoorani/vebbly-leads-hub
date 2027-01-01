@@ -19,10 +19,13 @@ export const DEFAULT_SETTINGS = {
 };
 
 const TEMPLATE_PRESETS = {
-  vebbly_cms_offer_v2: (s) => `Hello Sir,
+  vebbly_cms_offer_v2: {
+    button: 'I am interested',
+    footer: 'Reply STOP to opt out · VEBBLY® (vebbly.in)',
+    body: `Hello Sir,
 
-We're reaching out from *${s.brandName}*.
-We noticed *Boxit Packaging* on Google Maps (Taloja, Panvel) — 5.0★, 7 reviews — your business website link isn't added yet.
+We're reaching out from *VEBBLY®* (*vebbly.in*).
+We noticed *{{1}}* on Google Maps ({{2}}) — {{3}} — your business website link isn't added yet.
 
 We build a complete dynamic website at just *₹9,999/- (All-Inclusive)*:
 • 1-Year Domain + Hosting
@@ -33,12 +36,16 @@ We build a complete dynamic website at just *₹9,999/- (All-Inclusive)*:
 If you're looking to get your business website live, tap below and our team will connect with you right away.
 
 Regards,
-*${s.senderName}* | vebbly.in
-${s.email} | ${s.phone}`,
-  vebbly_cms_offer: (s) => `Hello Sir,
+*VEBBLY®* | vebbly.in
+info@vebbly.in | +91 9967881994`,
+  },
+  vebbly_cms_offer: {
+    button: 'Send DEMO',
+    footer: 'Reply STOP to opt out · VEBBLY® (vebbly.in)',
+    body: `Hello Sir,
 
-I'm *Sajid* from *${s.brandName}*.
-I saw *Boxit Packaging* on Google Maps (Taloja, Panvel) — 5.0★, 7 reviews — your website link isn't added yet.
+I'm *Sajid* from VEBBLY® *vebbly.in*.
+I saw *{{1}}* on Google Maps ({{2}}) — {{3}} — your website link isn't added yet.
 
 We build a complete dynamic website at just *₹9,999/- (All-Inclusive)*:
 • 1-Year Domain + Hosting
@@ -49,14 +56,19 @@ We build a complete dynamic website at just *₹9,999/- (All-Inclusive)*:
 Shall I send a quick live demo? Reply *DEMO*
 
 Regards,
-*Sajid* | ${s.brandName}
-${s.email} | ${s.phone}`,
-  new_chat_v1: (s) => `Hi Boxit Packaging,
+*Sajid* | VEBBLY® *vebbly.in*
+sajid@vebbly.in | +91 9967881994`,
+  },
+  new_chat_v1: {
+    button: '',
+    footer: '',
+    body: `Hi {{1}},
 
-This is an automated update from *${s.brandName}*.
+This is an automated update from *VEBBLY®* (*vebbly.in*).
 We're following up regarding your inquiry for a dynamic business website.
 
-Please reply or contact us at ${s.email} | ${s.phone}.`,
+Please reply to continue the conversation.`,
+  },
 };
 
 function readJson(key, fallback) {
@@ -122,7 +134,7 @@ export default function SettingsPage({ settings, setSettings, onSyncAll }) {
     return `${h12}:00 ${ampm}`;
   };
 
-  const previewText = (TEMPLATE_PRESETS[form.templateName] || TEMPLATE_PRESETS.vebbly_cms_offer_v2)(form);
+  const activeTpl = TEMPLATE_PRESETS[form.templateName] || TEMPLATE_PRESETS.vebbly_cms_offer_v2;
 
   return (
     <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -175,9 +187,9 @@ export default function SettingsPage({ settings, setSettings, onSyncAll }) {
 
           <div className="lead-card" style={{ gap: 12 }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: 15.5 }}>Template &amp; Branding</h3>
+              <h3 style={{ margin: 0, fontSize: 15.5 }}>Meta Message Template</h3>
               <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--text-subtle)' }}>
-                Select your approved Meta template &amp; update contact details.
+                Select an approved Meta template to preview its exact content.
               </p>
             </div>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
@@ -188,41 +200,27 @@ export default function SettingsPage({ settings, setSettings, onSyncAll }) {
                 <option value="new_chat_v1">new_chat_v1 (Utility / Follow-up)</option>
               </select>
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
-                Brand Name
-                <input className="search-input" value={form.brandName} onChange={(e) => setForm({ ...form, brandName: e.target.value })} />
-              </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
-                Email ID
-                <input className="search-input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-              </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
-                Phone / WhatsApp
-                <input className="search-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-              </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
-                Quick Reply Button
-                <input className="search-input" value={form.templateButton} onChange={(e) => setForm({ ...form, templateButton: e.target.value })} />
-              </label>
-            </div>
           </div>
         </div>
 
         {/* Live WhatsApp Template Preview */}
         <div className="lead-card" style={{ gap: 12, background: '#e5ddd5', borderColor: '#d1c7b7' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <strong style={{ fontSize: 13.5, color: '#0f172a' }}>Live WhatsApp Preview</strong>
+            <strong style={{ fontSize: 13.5, color: '#0f172a' }}>Actual Template Content</strong>
             <span className="badge" style={{ background: '#fff', color: '#166534' }}>{form.templateName}</span>
           </div>
           <div style={{ background: '#dcf8c6', borderRadius: 12, padding: '12px 14px', boxShadow: '0 2px 6px rgba(0,0,0,0.08)' }}>
             <div style={{ fontSize: 13, lineHeight: 1.5, whiteSpace: 'pre-wrap', color: '#111827' }}>
-              {previewText}
+              {activeTpl.body}
             </div>
-            <div style={{ marginTop: 8, fontSize: 11, color: '#64748b' }}>{form.templateFooter}</div>
-            <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(0,0,0,0.08)', textAlign: 'center', fontWeight: 700, fontSize: 13, color: '#0284c7' }}>
-              ↩ {form.templateButton || 'I am interested'}
-            </div>
+            {activeTpl.footer && (
+              <div style={{ marginTop: 8, fontSize: 11, color: '#64748b' }}>{activeTpl.footer}</div>
+            )}
+            {activeTpl.button && (
+              <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(0,0,0,0.08)', textAlign: 'center', fontWeight: 700, fontSize: 13, color: '#0284c7' }}>
+                ↩ {activeTpl.button}
+              </div>
+            )}
           </div>
         </div>
       </div>
