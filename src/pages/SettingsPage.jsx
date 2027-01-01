@@ -5,6 +5,7 @@ export const SETTINGS_KEY = 'vebbly_portal_settings_v1';
 export const URLS_KEY = 'vebbly_lead_hub_urls_v1';
 
 export const DEFAULT_SETTINGS = {
+  sendingEnabled: true,
   startHour: 10,
   endHour: 18,
   maxPerRun: 10,
@@ -147,11 +148,24 @@ export default function SettingsPage({ settings, setSettings, onSyncAll }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, alignItems: 'start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="lead-card" style={{ gap: 12 }}>
-            <div>
-              <h3 style={{ margin: 0, fontSize: 15.5 }}>Daily Sending Window &amp; Batching</h3>
-              <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--text-subtle)' }}>
-                Time window, max leads per batch &amp; trigger interval.
-              </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 15.5 }}>Auto-Sending Control</h3>
+                <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--text-subtle)' }}>
+                  Pause or resume WhatsApp outreach anytime.
+                </p>
+              </div>
+              <button
+                type="button"
+                className={form.sendingEnabled !== false ? 'btn btn-primary' : 'btn btn-outline'}
+                style={form.sendingEnabled === false ? { background: '#fee2e2', color: '#991b1b', borderColor: '#fca5a5' } : undefined}
+                onClick={() => setForm({ ...form, sendingEnabled: form.sendingEnabled === false ? true : false })}
+              >
+                {form.sendingEnabled !== false ? '● Sending Active' : '❚❚ Sending Paused'}
+              </button>
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--text-subtle)' }}>
+              Time window, max leads per batch &amp; trigger interval.
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
