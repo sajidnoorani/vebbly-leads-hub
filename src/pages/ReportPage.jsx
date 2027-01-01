@@ -1,6 +1,58 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+
+function parseLogDate(ts) {
+  if (!ts) return null;
+  const d = new Date(ts);
+  if (!isNaN(d.getTime())) return d;
+  // Handle DD/MM/YYYY fallback
+  const m = String(ts).match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+  if (m) {
+    const yr = m[3].length === 2 ? '20' + m[3] : m[3];
+    const d2 = new Date(`${yr}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`);
+    if (!isNaN(d2.getTime())) return d2;
+  }
+  return null;
+}
+
+function toDayKey(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
 export default function ReportPage({ leads, logs, getStatus, onExportCsv }) {
+  const [range, setRange] = useState('all'); // 'all' | 'today' | 'week' | 'month' | 'custom'
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+
+  const filteredLogs = useMemo(() => {
+    if (range === 'all') return logs;
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let start = null;
+    let end = null;
+    if (range === 'today') {
+      start = todayStart;
+      end = new Date(todayStart.getTime() + 86400000);
+    } else if (range === 'week') {
+      start = new Date(todayStart.getTime() - 6 * 86400000);
+      end = new Date(todayStart.getTime() + 86400000);
+    } else if (range === 'month') {
+      start = new Date(todayStart.getTime() - 29 * 86400000);
+      end = new Date(todayStart.getTime() + 86400000);
+    } else if (range === 'custom') {
+      if (fromDate) start = new Date(fromDate + 'T00:00:00');
+      if (toDate) end = new Date(toDate + 'T23:59:59');
+    }
+    return logs.filter((l) => {
+      const d = parseLogDate(l.ts);
+      if (!d) return false;
+      if (start && d < start) return false;
+      if (end && d > end) return false;
+      return true;
+    });
+  }, [logs, range, fromDate, toDate]);
   const summary = useMemo(() => {
     const s = {
       total: leads.length,
@@ -64,8 +116,8 @@ export default function ReportPage({ leads, logs, getStatus, onExportCsv }) {
   }, [leads, getStatus]);
 
   const logStats = useMemo(() => {
-    const counts = { total: logs.length, sent: 0, delivered: 0, read: 0, failed: 0, replies: 0, demos: 0 };
-    logs.forEach((l) => {
+    const counts = { total: filteredLogs.length, sent: 0, delivered: 0, read: 0, failed: 0, replies: 0, demos: 0 };
+    filteredLogs.forEach((l) => {
       if (l.isReply) counts.replies++;
       if (l.isDemo) counts.demos++;
       if (l.ev === 'sent') counts.sent++;
@@ -74,7 +126,27 @@ export default function ReportPage({ leads, logs, getStatus, onExportCsv }) {
       if (l.ev === 'failed') counts.failed++;
     });
     return counts;
-  }, [logs]);
+  }, [filteredLogs]);
+
+  const dailyBreakdown = useMemo(() => {
+    const map = {};
+    filteredLogs.forEach((l) => {
+      const d = parseLogDate(l.ts);
+      if (!d) return;
+      const key = toDayKey(d);
+      if (!map[key]) {
+        map[key] = { date: key, total: 0, sent: 0, delivered: 0, read: 0, failed: 0, replies: 0, demos: 0 };
+      }
+      map[key].total++;
+      if (l.isReply) map[key].replies++;
+      if (l.isDemo) map[key].demos++;
+      if (l.ev === 'sent') map[key].sent++;
+      if (l.ev === 'delivered') map[key].delivered++;
+      if (l.ev === 'read') map[key].read++;
+      if (l.ev === 'failed') map[key].failed++;
+    });
+    return Object.values(map).sort((a, b) => b.date.localeCompare(a.date));
+  }, [filteredLogs]);
 
   const generatedAt = new Date().toLocaleString('en-IN', {
     timeZone: 'Asia/Kolkata',
@@ -97,6 +169,35 @@ export default function ReportPage({ leads, logs, getStatus, onExportCsv }) {
             Print / Save PDF
           </button>
         </div>
+      </div>
+
+      {/* Date Range Filter (Daily / Weekly / Monthly / Custom) */}
+      <div className="toolbar no-print" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="chips">
+          {[
+            ['all', 'All Time'],
+            ['today', 'Today (Daily)'],
+            ['week', 'Last 7 Days (Weekly)'],
+            ['month', 'Last 30 Days (Monthly)'],
+            ['custom', 'Custom Date'],
+          ].map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              className={`chip ${range === k ? 'active' : ''}`}
+              onClick={() => setRange(k)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {range === 'custom' && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12.5 }}>
+            <input type="date" className="search-input" style={{ width: 'auto' }} value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+            <span>to</span>
+            <input type="date" className="search-input" style={{ width: 'auto' }} value={toDate} onChange={(e) => setToDate(e.target.value)} />
+          </div>
+        )}
       </div>
 
       {/* Executive KPIs */}
@@ -171,6 +272,43 @@ export default function ReportPage({ leads, logs, getStatus, onExportCsv }) {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Date-Wise Breakdown */}
+      <div className="lead-card" style={{ gap: 10, overflowX: 'auto' }}>
+        <h3 style={{ margin: 0, fontSize: 15 }}>Date-Wise Activity Breakdown ({dailyBreakdown.length} days)</h3>
+        {dailyBreakdown.length === 0 ? (
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-subtle)' }}>No webhook log events found for this date range.</p>
+        ) : (
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <thead>
+              <tr style={{ background: 'var(--surface-2)', textAlign: 'left' }}>
+                <th style={{ padding: '9px 12px' }}>Date</th>
+                <th style={{ padding: '9px 12px' }}>Total</th>
+                <th style={{ padding: '9px 12px' }}>Sent</th>
+                <th style={{ padding: '9px 12px' }}>Delivered</th>
+                <th style={{ padding: '9px 12px' }}>Read</th>
+                <th style={{ padding: '9px 12px' }}>Failed</th>
+                <th style={{ padding: '9px 12px' }}>Replies</th>
+                <th style={{ padding: '9px 12px' }}>Demo / Hot</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dailyBreakdown.map((d) => (
+                <tr key={d.date} style={{ borderTop: '1px solid var(--border)' }}>
+                  <td style={{ padding: '9px 12px', fontWeight: 700 }}>{d.date}</td>
+                  <td style={{ padding: '9px 12px' }}>{d.total}</td>
+                  <td style={{ padding: '9px 12px' }}>{d.sent}</td>
+                  <td style={{ padding: '9px 12px', color: '#166534', fontWeight: 600 }}>{d.delivered}</td>
+                  <td style={{ padding: '9px 12px', color: '#1e40af', fontWeight: 600 }}>{d.read}</td>
+                  <td style={{ padding: '9px 12px', color: '#991b1b' }}>{d.failed}</td>
+                  <td style={{ padding: '9px 12px', color: '#6b21a8', fontWeight: 700 }}>{d.replies}</td>
+                  <td style={{ padding: '9px 12px', color: '#92400e', fontWeight: 700 }}>{d.demos}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
 
       {/* Niche-Wise Table */}
