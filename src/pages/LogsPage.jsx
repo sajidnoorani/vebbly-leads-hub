@@ -2,11 +2,26 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 const PAGE_SIZE = 25;
 
-export default function LogsPage({ logs, leads = [], syncText, syncError, onUploadLogsCsv }) {
+export default function LogsPage({ logs, leads = [], settings, syncText, syncError, onUploadLogsCsv }) {
   const [filterMode, setFilterMode] = useState('all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [expandedRow, setExpandedRow] = useState(null);
+
+  const selectedTemplate = settings?.templateName || 'vebbly_cms_offer_v2';
+
+  const buildTemplateForLead = (lead) => {
+    const biz = lead?.businessName || 'your business';
+    const area = lead?.area || 'your area';
+    const rating = lead?.ratingRaw || 'Google Maps';
+    if (selectedTemplate === 'new_chat_v1') {
+      return `Hi ${biz},\n\nThis is an automated update from *VEBBLY®* (*vebbly.in*).\nWe're following up regarding your inquiry for a dynamic business website.\n\nPlease reply to continue the conversation.`;
+    }
+    if (selectedTemplate === 'vebbly_cms_offer') {
+      return `Hello Sir,\n\nI'm *Sajid* from VEBBLY® *vebbly.in*.\nI saw *${biz}* on Google Maps (${area}) — ${rating} — your website link isn't added yet.\n\nWe build a complete dynamic website at just *₹9,999/- (All-Inclusive)*:\n• 1-Year Domain + Hosting\n• Easy Admin Panel (update anytime)\n• Direct WhatsApp Inquiry Button\n• Ready in 48–72 Hours\n\nShall I send a quick live demo? Reply *DEMO*\n\nRegards,\n*Sajid* | VEBBLY® *vebbly.in*\nsajid@vebbly.in | +91 9967881994`;
+    }
+    return `Hello Sir,\n\nWe're reaching out from *VEBBLY®* (*vebbly.in*).\nWe noticed *${biz}* on Google Maps (${area}) — ${rating} — your business website link isn't added yet.\n\nWe build a complete dynamic website at just *₹9,999/- (All-Inclusive)*:\n• 1-Year Domain + Hosting\n• Easy Admin Panel (update anytime)\n• Direct WhatsApp Inquiry Button\n• Ready in 48–72 Hours\n\nIf you're looking to get your business website live, tap below and our team will connect with you right away.\n\nRegards,\n*VEBBLY®* | vebbly.in\ninfo@vebbly.in | +91 9967881994\n\n[Button: I am interested]`;
+  };
 
   // Map phone digits -> lead object
   const leadMap = useMemo(() => {
@@ -136,7 +151,7 @@ export default function LogsPage({ logs, leads = [], syncText, syncError, onUplo
                   const isOpen = expandedRow === rowKey;
                   const fullContent = l.isReply
                     ? (l.tx || 'Replied')
-                    : (lead?.sheetMessage || l.tx || `Status update: ${l.ev}`);
+                    : buildTemplateForLead(lead);
                   const previewLabel = l.isReply
                     ? (l.tx ? l.tx.slice(0, 70) + (l.tx.length > 70 ? '...' : '') : 'Incoming reply')
                     : (lead?.sheetMessage ? `Template sent (${lead.businessName})` : `Status: ${l.ev}`);

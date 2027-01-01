@@ -314,6 +314,7 @@ export default function App() {
         <LogsPage
           logs={logs}
           leads={leads}
+          settings={settings}
           syncText={logSyncText}
           syncError={logSyncError}
           onUploadLogsCsv={handleUploadLogs}
