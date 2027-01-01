@@ -18,6 +18,8 @@ export default function LeadsPage({
   getStatus,
   setStatus,
   activeTab,
+  setActiveTab,
+  counts = {},
   search,
   setSearch,
   niche,
@@ -103,7 +105,28 @@ export default function LeadsPage({
         </div>
       </div>
 
-      <div className="toolbar">
+      <div className="toolbar" style={{ gap: 10 }}>
+        <div className="chips" role="tablist">
+          {[
+            ['high-ticket', 'High-Ticket'],
+            ['earlier', 'Earlier'],
+            ['sent', 'Sent'],
+            ['replied', 'Replied'],
+            ['demo-shared', 'Demo Shared'],
+            ['closed', 'Closed'],
+            ['not-interested', 'Not Interested'],
+            ['all', 'All'],
+          ].map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              className={`chip ${activeTab === k ? 'active' : ''}`}
+              onClick={() => { setActiveTab(k); setNiche('All'); }}
+            >
+              {label} ({counts[k] ?? 0})
+            </button>
+          ))}
+        </div>
         <input
           type="search"
           className="search-input"

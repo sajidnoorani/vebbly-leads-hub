@@ -286,6 +286,7 @@ export default function App() {
       ) : activePage === 'logs' ? (
         <LogsPage
           logs={logs}
+          leads={leads}
           syncText={logSyncText}
           syncError={logSyncError}
           onUploadLogsCsv={handleUploadLogs}
@@ -297,6 +298,8 @@ export default function App() {
           getStatus={getStatus}
           setStatus={setStatus}
           activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          counts={counts}
           search={search}
           setSearch={setSearch}
           niche={niche}

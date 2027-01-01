@@ -9,11 +9,48 @@ export const DEFAULT_SETTINGS = {
   endHour: 18,
   maxPerRun: 10,
   intervalMinutes: 15,
-  senderName: 'Sajid',
+  senderName: 'VEBBLY®',
   brandName: 'VEBBLY® vebbly.in',
-  email: 'sajid@vebbly.in',
+  email: 'info@vebbly.in',
   phone: '+91 9967881994',
-  templateName: 'vebbly_cms_offer',
+  templateName: 'vebbly_cms_offer_v2',
+  templateButton: 'I am interested',
+  templateFooter: 'Reply STOP to opt out · VEBBLY® (vebbly.in)',
+};
+
+const TEMPLATE_PRESETS = {
+  vebbly_cms_offer_v2: (s) => `Hello Sir,
+
+We're reaching out from *${s.brandName}*.
+We noticed *Boxit Packaging* on Google Maps (Taloja, Panvel) — 5.0★, 7 reviews — your business website link isn't added yet.
+
+We build a complete dynamic website at just *₹9,999/- (All-Inclusive)*:
+• 1-Year Domain + Hosting
+• Easy Admin Panel (update anytime)
+• Direct WhatsApp Inquiry Button
+• Ready in 48–72 Hours
+
+If you're looking to get your business website live, tap below and our team will connect with you right away.
+
+Regards,
+*${s.senderName}* | vebbly.in
+${s.email} | ${s.phone}`,
+  vebbly_cms_offer: (s) => `Hello Sir,
+
+I'm *Sajid* from *${s.brandName}*.
+I saw *Boxit Packaging* on Google Maps (Taloja, Panvel) — 5.0★, 7 reviews — your website link isn't added yet.
+
+We build a complete dynamic website at just *₹9,999/- (All-Inclusive)*:
+• 1-Year Domain + Hosting
+• Easy Admin Panel (update anytime)
+• Direct WhatsApp Inquiry Button
+• Ready in 48–72 Hours
+
+Shall I send a quick live demo? Reply *DEMO*
+
+Regards,
+*Sajid* | ${s.brandName}
+${s.email} | ${s.phone}`,
 };
 
 function readJson(key, fallback) {
@@ -27,7 +64,7 @@ function readJson(key, fallback) {
 
 export default function SettingsPage({ settings, setSettings, onSyncAll }) {
   const savedUrls = readJson(URLS_KEY, {});
-  const [form, setForm] = useState(settings);
+  const [form, setForm] = useState({ ...DEFAULT_SETTINGS, ...settings });
   const [urls, setUrls] = useState({
     highTicket: savedUrls.highTicket || gvizCsvUrl('High-Ticket Leads'),
     earlier: savedUrls.earlier || gvizCsvUrl('Leads'),
@@ -79,128 +116,131 @@ export default function SettingsPage({ settings, setSettings, onSyncAll }) {
     return `${h12}:00 ${ampm}`;
   };
 
+  const previewText = (TEMPLATE_PRESETS[form.templateName] || TEMPLATE_PRESETS.vebbly_cms_offer_v2)(form);
+
   return (
-    <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 880 }}>
+    <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {savedMsg && (
         <div className="sync-bar" style={{ background: '#dcfce7', borderColor: '#86efac', color: '#166534', fontWeight: 600 }}>
           ✓ {savedMsg}
         </div>
       )}
 
-      <div className="lead-card" style={{ gap: 14 }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: 16 }}>Daily WhatsApp Sending Window (IST)</h3>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-subtle)' }}>
-            Apna time set karo kab se kab tak outreach active rehna chahiye. Sidebar status badge automatically update hoga.
-          </p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, alignItems: 'start' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="lead-card" style={{ gap: 12 }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: 15.5 }}>Daily Sending Window &amp; Batching</h3>
+              <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--text-subtle)' }}>
+                Time window, max leads per batch &amp; trigger interval.
+              </p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+                Start Time (IST)
+                <select className="search-input" value={form.startHour} onChange={(e) => setForm({ ...form, startHour: Number(e.target.value) })}>
+                  {hours.map((h) => <option key={h} value={h}>{fmtHour(h)}</option>)}
+                </select>
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+                End Time (IST)
+                <select className="search-input" value={form.endHour} onChange={(e) => setForm({ ...form, endHour: Number(e.target.value) })}>
+                  {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
+                    <option key={h} value={h}>{h === 24 ? '12:00 AM' : fmtHour(h)}</option>
+                  ))}
+                </select>
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+                Max Leads / Batch
+                <input type="number" min="1" max="100" className="search-input" value={form.maxPerRun} onChange={(e) => setForm({ ...form, maxPerRun: e.target.value })} />
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+                Trigger Interval
+                <select className="search-input" value={form.intervalMinutes ?? 15} onChange={(e) => setForm({ ...form, intervalMinutes: Number(e.target.value) })}>
+                  <option value={5}>Every 5 min</option>
+                  <option value={10}>Every 10 min</option>
+                  <option value={15}>Every 15 min</option>
+                  <option value={30}>Every 30 min</option>
+                  <option value={60}>Every 60 min</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div className="lead-card" style={{ gap: 12 }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: 15.5 }}>Template &amp; Branding</h3>
+              <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--text-subtle)' }}>
+                Select your approved Meta template &amp; update contact details.
+              </p>
+            </div>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+              Select Template
+              <select className="search-input" style={{ maxWidth: '100%' }} value={form.templateName} onChange={(e) => setForm({ ...form, templateName: e.target.value })}>
+                <option value="vebbly_cms_offer_v2">vebbly_cms_offer_v2 (Direct + "I am interested")</option>
+                <option value="vebbly_cms_offer">vebbly_cms_offer (Demo offer)</option>
+              </select>
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+                Brand Name
+                <input className="search-input" value={form.brandName} onChange={(e) => setForm({ ...form, brandName: e.target.value })} />
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+                Email ID
+                <input className="search-input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+                Phone / WhatsApp
+                <input className="search-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+                Quick Reply Button
+                <input className="search-input" value={form.templateButton} onChange={(e) => setForm({ ...form, templateButton: e.target.value })} />
+              </label>
+            </div>
+          </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-            Start Time (IST)
-            <select
-              className="search-input"
-              value={form.startHour}
-              onChange={(e) => setForm({ ...form, startHour: Number(e.target.value) })}
-            >
-              {hours.map((h) => (
-                <option key={h} value={h}>{fmtHour(h)}</option>
-              ))}
-            </select>
-          </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-            End Time (IST)
-            <select
-              className="search-input"
-              value={form.endHour}
-              onChange={(e) => setForm({ ...form, endHour: Number(e.target.value) })}
-            >
-              {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
-                <option key={h} value={h}>{h === 24 ? '12:00 AM (Midnight)' : fmtHour(h)}</option>
-              ))}
-            </select>
-          </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-            Max Leads Per Batch
-            <input
-              type="number"
-              min="1"
-              max="100"
-              className="search-input"
-              value={form.maxPerRun}
-              onChange={(e) => setForm({ ...form, maxPerRun: e.target.value })}
-            />
-          </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-            Trigger Interval (Minutes)
-            <select
-              className="search-input"
-              value={form.intervalMinutes ?? 15}
-              onChange={(e) => setForm({ ...form, intervalMinutes: Number(e.target.value) })}
-            >
-              <option value={5}>Every 5 minutes</option>
-              <option value={10}>Every 10 minutes</option>
-              <option value={15}>Every 15 minutes</option>
-              <option value={30}>Every 30 minutes</option>
-              <option value={60}>Every 60 minutes (1 hour)</option>
-            </select>
-          </label>
+
+        {/* Live WhatsApp Template Preview */}
+        <div className="lead-card" style={{ gap: 12, background: '#e5ddd5', borderColor: '#d1c7b7' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <strong style={{ fontSize: 13.5, color: '#0f172a' }}>Live WhatsApp Preview</strong>
+            <span className="badge" style={{ background: '#fff', color: '#166534' }}>{form.templateName}</span>
+          </div>
+          <div style={{ background: '#dcf8c6', borderRadius: 12, padding: '12px 14px', boxShadow: '0 2px 6px rgba(0,0,0,0.08)' }}>
+            <div style={{ fontSize: 13, lineHeight: 1.5, whiteSpace: 'pre-wrap', color: '#111827' }}>
+              {previewText}
+            </div>
+            <div style={{ marginTop: 8, fontSize: 11, color: '#64748b' }}>{form.templateFooter}</div>
+            <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(0,0,0,0.08)', textAlign: 'center', fontWeight: 700, fontSize: 13, color: '#0284c7' }}>
+              ↩ {form.templateButton || 'I am interested'}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="lead-card" style={{ gap: 14 }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: 16 }}>Branding &amp; Meta Template Info</h3>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-subtle)' }}>
-            Apna naam, email, phone aur Meta template name update karne ke liye.
-          </p>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-            Sender Name
-            <input className="search-input" value={form.senderName} onChange={(e) => setForm({ ...form, senderName: e.target.value })} />
+      {/* Google Sheet CSV URLs */}
+      <div className="lead-card" style={{ gap: 10 }}>
+        <h3 style={{ margin: 0, fontSize: 15.5 }}>Google Sheet CSV URLs</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 10 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+            High-Ticket Leads CSV URL
+            <input className="search-input" style={{ maxWidth: '100%' }} value={urls.highTicket} onChange={(e) => setUrls({ ...urls, highTicket: e.target.value })} />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-            Brand Name
-            <input className="search-input" value={form.brandName} onChange={(e) => setForm({ ...form, brandName: e.target.value })} />
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+            Earlier Leads CSV URL
+            <input className="search-input" style={{ maxWidth: '100%' }} value={urls.earlier} onChange={(e) => setUrls({ ...urls, earlier: e.target.value })} />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-            Email ID
-            <input className="search-input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-            Phone / WhatsApp
-            <input className="search-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-          </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-            Meta Template Name
-            <input className="search-input" value={form.templateName} onChange={(e) => setForm({ ...form, templateName: e.target.value })} />
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600 }}>
+            Webhook Logs CSV URL
+            <input className="search-input" style={{ maxWidth: '100%' }} value={urls.logs} onChange={(e) => setUrls({ ...urls, logs: e.target.value })} />
           </label>
         </div>
-      </div>
-
-      <div className="lead-card" style={{ gap: 14 }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: 16 }}>Google Sheet CSV URLs</h3>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-subtle)' }}>
-            Published CSV URLs yahan se kabhi bhi update kar sakte ho (saved in browser localStorage).
-          </p>
-        </div>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-          High-Ticket Leads CSV URL
-          <input className="search-input" style={{ maxWidth: '100%' }} value={urls.highTicket} onChange={(e) => setUrls({ ...urls, highTicket: e.target.value })} />
-        </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-          Earlier Leads CSV URL
-          <input className="search-input" style={{ maxWidth: '100%' }} value={urls.earlier} onChange={(e) => setUrls({ ...urls, earlier: e.target.value })} />
-        </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600 }}>
-          Webhook Logs CSV URL
-          <input className="search-input" style={{ maxWidth: '100%' }} value={urls.logs} onChange={(e) => setUrls({ ...urls, logs: e.target.value })} />
-        </label>
       </div>
 
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <button type="submit" className="btn btn-primary" style={{ padding: '10px 20px', fontSize: 13.5 }}>
+        <button type="submit" className="btn btn-primary" style={{ padding: '10px 22px', fontSize: 13.5 }}>
           Save Settings &amp; Sync
         </button>
         <button type="button" className="btn btn-outline" onClick={handleReset}>

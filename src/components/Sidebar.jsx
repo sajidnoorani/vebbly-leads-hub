@@ -1,30 +1,16 @@
 import React from 'react';
 
-const PIPELINE_TABS = [
-  { key: 'high-ticket', label: 'High-Ticket Leads' },
-  { key: 'earlier', label: 'Earlier Leads' },
-  { key: 'sent', label: 'Sent' },
-  { key: 'replied', label: 'Replied' },
-  { key: 'demo-shared', label: 'Demo Shared' },
-  { key: 'closed', label: 'Closed' },
-  { key: 'not-interested', label: 'Not Interested' },
-  { key: 'all', label: 'All Leads' },
-];
-
 export default function Sidebar({
   activePage,
   setActivePage,
-  activeTab,
-  setActiveTab,
   counts = {},
   windowState,
   open,
   onClose,
   onLogout,
 }) {
-  const handleTab = (key) => {
-    setActivePage('leads');
-    setActiveTab(key);
+  const nav = (page) => {
+    setActivePage(page);
     onClose();
   };
 
@@ -40,66 +26,48 @@ export default function Sidebar({
           <img src="./assets/vebbly-logo-white.png" alt="VEBBLY" />
         </div>
 
-        <nav className="sidebar-nav" style={{ marginBottom: 6 }}>
+        <div className="sidebar-section">Portal</div>
+        <nav className="sidebar-nav">
           <button
             type="button"
             className={`nav-link ${activePage === 'dashboard' ? 'active' : ''}`}
-            onClick={() => {
-              setActivePage('dashboard');
-              onClose();
-            }}
+            onClick={() => nav('dashboard')}
           >
             <span>Dashboard</span>
           </button>
-        </nav>
-
-        <div className="sidebar-section">Pipeline</div>
-        <nav className="sidebar-nav">
-          {PIPELINE_TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              className={`nav-link ${activePage === 'leads' && activeTab === t.key ? 'active' : ''}`}
-              onClick={() => handleTab(t.key)}
-            >
-              <span>{t.label}</span>
-              <span className="nav-badge">{counts[t.key] ?? 0}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-section">Navigation</div>
-        <nav className="sidebar-nav">
+          <button
+            type="button"
+            className={`nav-link ${activePage === 'leads' ? 'active' : ''}`}
+            onClick={() => nav('leads')}
+          >
+            <span>Leads</span>
+            <span className="nav-badge">{counts.all ?? 0}</span>
+          </button>
           <button
             type="button"
             className={`nav-link ${activePage === 'logs' ? 'active' : ''}`}
-            onClick={() => {
-              setActivePage('logs');
-              onClose();
-            }}
+            onClick={() => nav('logs')}
           >
             <span>Replies &amp; Logs</span>
           </button>
           <button
             type="button"
             className={`nav-link ${activePage === 'report' ? 'active' : ''}`}
-            onClick={() => {
-              setActivePage('report');
-              onClose();
-            }}
+            onClick={() => nav('report')}
           >
             <span>Reports</span>
           </button>
           <button
             type="button"
             className={`nav-link ${activePage === 'settings' ? 'active' : ''}`}
-            onClick={() => {
-              setActivePage('settings');
-              onClose();
-            }}
+            onClick={() => nav('settings')}
           >
             <span>Settings</span>
           </button>
+        </nav>
+
+        <div className="sidebar-section">External</div>
+        <nav className="sidebar-nav">
           <a
             className="nav-link"
             href="https://docs.google.com/spreadsheets/d/1_o1_TdM5Tb1T8R69Nw3eTkLr5xklt0X5PCqJzByqphE/edit"
@@ -118,7 +86,7 @@ export default function Sidebar({
             <div className="profile-avatar">SN</div>
             <div className="profile-info">
               <strong>Sajid Noorani</strong>
-              <span>sajid@vebbly.in</span>
+              <span>info@vebbly.in</span>
             </div>
           </div>
           {onLogout && (
