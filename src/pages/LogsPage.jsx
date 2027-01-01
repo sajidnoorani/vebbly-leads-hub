@@ -1,10 +1,14 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+
+const PAGE_SIZE = 25;
 
 export default function LogsPage({ logs, leads = [], syncText, syncError, onUploadLogsCsv }) {
   const [filterMode, setFilterMode] = useState('all');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [expandedRow, setExpandedRow] = useState(null);
 
-  // Map phone digits -> lead name & message preview
+  // Map phone digits -> lead object
   const leadMap = useMemo(() => {
     const m = {};
     leads.forEach((l) => {
@@ -27,6 +31,16 @@ export default function LogsPage({ logs, leads = [], syncText, syncError, onUplo
       return true;
     });
   }, [logs, filterMode, search, leadMap]);
+
+  useEffect(() => {
+    setPage(1);
+    setExpandedRow(null);
+  }, [filterMode, search]);
+
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const pageItems = visible.slice(startIdx, startIdx + PAGE_SIZE);
 
   return (
     <>
@@ -103,65 +117,132 @@ export default function LogsPage({ logs, leads = [], syncText, syncError, onUplo
           <p>Switch filters or refresh logs once webhook events arrive.</p>
         </div>
       ) : (
-        <div className="lead-card" style={{ padding: 0, overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-            <thead>
-              <tr style={{ background: 'var(--surface-2)', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
-                <th style={{ padding: '11px 14px', fontSize: 11, textTransform: 'uppercase', color: 'var(--text-subtle)' }}>Direction / Status</th>
-                <th style={{ padding: '11px 14px', fontSize: 11, textTransform: 'uppercase', color: 'var(--text-subtle)' }}>Client / Number</th>
-                <th style={{ padding: '11px 14px', fontSize: 11, textTransform: 'uppercase', color: 'var(--text-subtle)' }}>Message / Event Details</th>
-                <th style={{ padding: '11px 14px', fontSize: 11, textTransform: 'uppercase', color: 'var(--text-subtle)' }}>Time</th>
-                <th style={{ padding: '11px 14px', fontSize: 11, textTransform: 'uppercase', color: 'var(--text-subtle)' }}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((l, idx) => {
-                const lead = leadMap[l.ph];
-                const bodyText = l.isReply
-                  ? (l.tx || 'Replied')
-                  : (lead?.sheetMessage ? `Template sent: ${lead.businessName}` : `Status update: ${l.ev}`);
+        <>
+          <div className="lead-card" style={{ padding: 0, overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+              <thead>
+                <tr style={{ background: 'var(--surface-2)', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
+                  <th style={{ padding: '11px 14px', fontSize: 11, textTransform: 'uppercase', color: 'var(--text-subtle)' }}>Direction / Status</th>
+                  <th style={{ padding: '11px 14px', fontSize: 11, textTransform: 'uppercase', color: 'var(--text-subtle)' }}>Client / Number</th>
+                  <th style={{ padding: '11px 14px', fontSize: 11, textTransform: 'uppercase', color: 'var(--text-subtle)' }}>Message / Template Content</th>
+                  <th style={{ padding: '11px 14px', fontSize: 11, textTransform: 'uppercase', color: 'var(--text-subtle)' }}>Time</th>
+                  <th style={{ padding: '11px 14px', fontSize: 11, textTransform: 'uppercase', color: 'var(--text-subtle)' }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageItems.map((l, idx) => {
+                  const rowKey = `${safePage}_${idx}`;
+                  const lead = leadMap[l.ph];
+                  const isOpen = expandedRow === rowKey;
+                  const fullContent = l.isReply
+                    ? (l.tx || 'Replied')
+                    : (lead?.sheetMessage || l.tx || `Status update: ${l.ev}`);
+                  const previewLabel = l.isReply
+                    ? (l.tx ? l.tx.slice(0, 70) + (l.tx.length > 70 ? '...' : '') : 'Incoming reply')
+                    : (lead?.sheetMessage ? `Template sent (${lead.businessName})` : `Status: ${l.ev}`);
 
-                return (
-                  <tr key={idx} style={{ borderBottom: '1px solid var(--border)', background: l.isDemo ? '#fffbeb' : 'transparent' }}>
-                    <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>
-                      <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                        <span className={`badge ${l.isReply ? 'badge-msg' : 'badge-status'}`}>
-                          {l.isReply ? 'INCOMING' : l.ev.toUpperCase()}
-                        </span>
-                        {l.isDemo && <span className="badge badge-demo">HOT</span>}
-                      </div>
-                    </td>
-                    <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>
-                      <div style={{ fontWeight: 700, color: 'var(--text)' }}>{lead?.businessName || 'WhatsApp Contact'}</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--text-subtle)' }}>+{l.ph || 'Unknown'}</div>
-                    </td>
-                    <td style={{ padding: '11px 14px', maxWidth: 380 }}>
-                      <div style={{ fontSize: 12.5, color: 'var(--text-muted)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                        {bodyText}
-                      </div>
-                    </td>
-                    <td style={{ padding: '11px 14px', fontSize: 11.5, color: 'var(--text-subtle)', whiteSpace: 'nowrap' }}>
-                      {l.ts}
-                    </td>
-                    <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>
-                      {l.ph && (
-                        <a
-                          className="btn btn-primary"
-                          style={{ padding: '6px 11px', fontSize: 12 }}
-                          href={`https://api.whatsapp.com/send?phone=${encodeURIComponent(l.ph)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Reply
-                        </a>
+                  return (
+                    <React.Fragment key={rowKey}>
+                      <tr style={{ borderBottom: '1px solid var(--border)', background: l.isDemo ? '#fffbeb' : 'transparent' }}>
+                        <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>
+                          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                            <span className={`badge ${l.isReply ? 'badge-msg' : 'badge-status'}`}>
+                              {l.isReply ? 'INCOMING' : l.ev.toUpperCase()}
+                            </span>
+                            {l.isDemo && <span className="badge badge-demo">HOT</span>}
+                          </div>
+                        </td>
+                        <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontWeight: 700, color: 'var(--text)' }}>{lead?.businessName || 'WhatsApp Contact'}</div>
+                          <div style={{ fontSize: 11.5, color: 'var(--text-subtle)' }}>+{l.ph || 'Unknown'}</div>
+                        </td>
+                        <td style={{ padding: '11px 14px', maxWidth: 380 }}>
+                          <button
+                            type="button"
+                            onClick={() => setExpandedRow(isOpen ? null : rowKey)}
+                            style={{
+                              border: 'none',
+                              background: 'transparent',
+                              padding: 0,
+                              cursor: 'pointer',
+                              textAlign: 'left',
+                              color: 'var(--text-muted)',
+                              fontSize: 12.5,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                            }}
+                          >
+                            <span>{previewLabel}</span>
+                            <span style={{ color: 'var(--indigo)', fontWeight: 700, fontSize: 11.5, whiteSpace: 'nowrap' }}>
+                              {isOpen ? 'Hide ▴' : 'View ▾'}
+                            </span>
+                          </button>
+                        </td>
+                        <td style={{ padding: '11px 14px', fontSize: 11.5, color: 'var(--text-subtle)', whiteSpace: 'nowrap' }}>
+                          {l.ts}
+                        </td>
+                        <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>
+                          {l.ph && (
+                            <a
+                              className="btn btn-primary"
+                              style={{ padding: '6px 11px', fontSize: 12 }}
+                              href={`https://api.whatsapp.com/send?phone=${encodeURIComponent(l.ph)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Reply
+                            </a>
+                          )}
+                        </td>
+                      </tr>
+                      {isOpen && (
+                        <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface-2)' }}>
+                          <td colSpan={5} style={{ padding: '12px 18px' }}>
+                            <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-subtle)', marginBottom: 6 }}>
+                              {l.isReply ? 'Full Incoming Message' : 'Full Outgoing Template Content'}
+                            </div>
+                            <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px', fontSize: 13, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                              {fullContent}
+                            </div>
+                          </td>
+                        </tr>
                       )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination Controls */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginTop: 14, fontSize: 13, color: 'var(--text-muted)' }}>
+            <span>
+              Showing <strong>{startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, visible.length)}</strong> of <strong>{visible.length}</strong> events
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={safePage <= 1}
+                onClick={() => { setPage((p) => Math.max(1, p - 1)); setExpandedRow(null); }}
+              >
+                ← Prev
+              </button>
+              <span style={{ fontWeight: 700, padding: '0 6px' }}>
+                Page {safePage} of {totalPages}
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={safePage >= totalPages}
+                onClick={() => { setPage((p) => Math.min(totalPages, p + 1)); setExpandedRow(null); }}
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </>
   );
